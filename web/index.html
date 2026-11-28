@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSS113 โปรแกรมวางเส้นทางส่งอาหาร</title>
+<title>FoodRoute × RouteBite · โปรแกรมวางเส้นทางส่งอาหาร (CSS113)</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -30,6 +30,9 @@ button,input,select,textarea,summary{font:inherit;color:inherit}
 .topbar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--ink)}
 .topbar h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
 .topbar .pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:100%}
+.topbar .note{flex-basis:100%;margin:0;font-size:20px;line-height:1.4;max-width:75ch}
+.topbar .note b{font-weight:700}
+optgroup{font-weight:700;font-style:normal}
 select{max-width:100%}
 select,input[type=number],textarea{border:1px solid var(--ink);background:#F7F9F8;border-radius:0;padding:4px 8px;min-height:40px}
 input[type=number]{width:5.5em;font-family:var(--mono)}
@@ -43,8 +46,64 @@ button.primary:hover:not(:disabled):not([aria-disabled="true"]){background:var(-
 button.primary:disabled,button.primary[aria-disabled="true"]{background:transparent;color:var(--ink-2)}
 section.gt{border-bottom:1px solid var(--hair);padding:10px 20px}
 section.gt[hidden]{display:none}
-section.gt .body{display:grid;gap:10px}
-section.gt .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gtbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:0 0 8px;border-bottom:1px solid var(--hair)}
+.gtbar p{margin:0}
+.gtviews{display:flex;border-bottom:1px solid var(--ink);margin:0}
+.gtviews button{border:0;border-bottom:4px solid transparent;background:transparent;min-height:48px;padding:4px 16px;font-weight:600;white-space:nowrap}
+.gtviews button:focus-visible{outline-offset:-3px}
+.gtviews button:hover{background:var(--green)}
+.gtviews button[aria-selected="true"]{border-bottom-color:var(--ink);font-weight:700}
+.gtgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.gted{padding:12px 20px 12px 0;border-right:1px solid var(--ink);min-width:0}
+.gtpv{padding:8px 0 8px 20px;min-width:0}
+.gted h2,.gtpv h2{margin:14px 0 6px;font-size:20px;font-weight:700}
+.gted h2:first-child{margin-top:0}
+.gtnrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.gtnrow input,.gtrow input{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input.gtf{border:1px solid var(--ink);background:#F7F9F8;border-radius:0;padding:4px 8px;min-height:44px}
+.gtnrow input{width:5.5em}
+.gthead,.gtrow{display:grid;grid-template-columns:2em repeat(3,minmax(0,1fr)) 3.4em;gap:6px;align-items:center}
+.gthead{font-weight:700;padding:6px 0;border-bottom:1px solid var(--ink)}
+.gtlist{margin:0;padding:0;list-style:none;max-height:min(420px,52vh);overflow:auto}
+.gtitem{padding:6px 0;border-bottom:1px solid var(--hair)}
+.gtitem.hot{background:var(--green)}
+.gtrow .idx{font-family:var(--mono);color:var(--ink-2);text-align:right}
+.gtrow input{width:100%;min-width:0}
+.gtrow .rm{padding:4px 6px;min-width:0}
+.gtmsg{margin:6px 0 0 2em;padding:6px 10px;line-height:1.35}
+.gtmsg.err{border:3px solid var(--ink);background:#F7E4E1}
+.gtmsg.warn{border:2px dashed var(--ink);background:#F3EBDD}
+.gtmsg b{font-weight:700}
+input.gtf[aria-invalid="true"]{border:3px solid var(--ink);padding:2px 6px;background:#F7E4E1}
+input.gtf[data-warn="1"]{border:2px dashed var(--ink);padding:3px 7px;background:#F3EBDD}
+.gtadd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0}
+.gtundo{margin:8px 0 0}
+.gtundo button{min-height:40px}
+.gtfoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0 0;border-top:1px solid var(--ink)}
+.gtstatus{flex:1 1 320px;min-width:0;padding:8px 12px;border:1px solid var(--ink)}
+.gtstatus.bad{border:3px solid var(--ink);padding:6px 10px;background:#F7E4E1}
+.gtstatus p{margin:0}
+.gtstatus ul{margin:4px 0 0;padding-left:1.2em}
+.gtstatus a{color:var(--ink);text-underline-offset:3px}
+.gtloadwrap{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+details.gtadv{margin:16px 0 0;border-top:1px solid var(--hair);padding-top:8px}
+details.gtadv summary{cursor:pointer;font-weight:700;padding:10px 0}
+details.gtadv textarea{display:block;margin:8px 0}
+.gtimperr{margin:6px 0 0;padding:6px 10px;border:3px solid var(--ink);background:#F7E4E1}
+.gtbadge{display:inline-block;margin:6px 8px 0 0;padding:3px 10px;border:1px solid var(--ink)}
+.gtbadge.draft{border-style:dashed}
+.gtbadge.live{border:3px solid var(--ink);padding:1px 8px;font-weight:700}
+.gtstats{margin:6px 0 0}
+.gtcanvas{overflow:auto;border:1px solid var(--hair);margin:8px 0 0;position:relative}
+.gtcanvas svg{display:block;width:100%;height:auto}
+.gtcanvas path.ge{fill:none;stroke:#2B7A9B;stroke-width:2.5}
+.gtcanvas path.gehit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.gtcanvas g.hot path.ge{stroke:#A0703B;stroke-width:8;stroke-linecap:round}
+.gtcanvas .gtiso{stroke-dasharray:7 5}
+pre.gtout{margin:8px 0 0;padding:8px 10px;border:1px solid var(--ink);background:#F7F9F8;font:20px/1.4 var(--mono);overflow:auto;max-height:260px}
+.gtconfirm{margin:0;padding:10px 20px;border-bottom:3px solid var(--brown);background:#F3EBDD;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.gtconfirm p{margin:0;flex:1 1 280px}
+.gtconfirm[hidden]{display:none}
 
 .tabs{display:flex;gap:0;padding:0 20px;border-bottom:1px solid var(--ink);overflow-x:auto}
 .tabs button:focus-visible{outline-offset:-3px}
@@ -124,10 +183,21 @@ tr.path td{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:reduce){.mk{transition:none}}
 
 @container (max-width:900px){
+  .gtgrid{grid-template-columns:minmax(0,1fr)}
+  .gted{padding:12px 0;border-right:0}.gtpv{padding:8px 0}
+  .gtgrid[data-view="edit"] .gtpv{display:none}
+  .gtgrid[data-view="draft"] .gted,.gtgrid[data-view="live"] .gted{display:none}
+  .gtviews button{flex:1 1 auto;padding:4px 8px}
   .caption{min-height:0}
   .bottom .count{margin-left:0;flex-basis:100%}
 }
+@container (min-width:901px){
+  #gtv-edit{display:none}
+}
 @container (max-width:520px){
+  .gthead,.gtrow{grid-template-columns:1.6em repeat(3,minmax(0,1fr)) 3.2em;gap:4px}
+  .gtmsg{margin-left:0}
+  .gtviews button{font-size:20px;padding:4px 4px}
   th,td{padding-right:6px}td:nth-child(3){white-space:normal}
   .scroll{max-height:none;overflow:visible}
   .tabs button{flex:1 1 auto;padding:4px 6px}
@@ -142,28 +212,375 @@ tr.path td{color:var(--red);font-weight:700}
   .topbar h1{font-size:20px}
   .caption{font-size:26px}
 }
+/* ---- explanation panel ---- */
+.expl{display:flex;flex-direction:column}
+.extools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.extools button{min-height:44px;padding:4px 14px}
+.extools button[aria-pressed="true"]{background:var(--green);border-width:3px;padding:2px 12px;font-weight:700}
+.expl h2{margin:10px 0 4px}
+ul.exl{margin:0;padding-left:1.2em}
+ul.exl li{margin:3px 0}
+.evt{display:none;margin-left:8px;padding:0 6px;border:1px solid var(--ink);font-size:20px;white-space:nowrap;vertical-align:baseline}
+.showev .evt{display:inline-block}
+.e-D{border-style:dotted;border-width:3px;padding:0 4px}
+.e-C{border-color:var(--rule);color:var(--ink-2)}
+.e-P{border-style:dashed;border-width:2px;background:#F3EBDD}
+.calcbox{border:1px solid var(--ink);background:#F7F9F8;padding:6px 10px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.calcbox ul.exl{list-style:none;padding-left:0}
+.gapbox{border:2px dashed var(--ink);background:#F3EBDD;padding:6px 10px;margin-top:10px}
+.gapbox p{margin:4px 0 0}
+.concept{margin:10px 0 0;padding-top:6px;border-top:1px solid var(--hair)}
+.kchip{display:inline-block;margin-right:10px;padding:0 10px;border:2px solid var(--ink);font-size:20px;font-weight:700;vertical-align:middle;line-height:1.5;background:var(--ground)}
+.k-decision{border-width:4px}
+.k-calc{border-style:double;border-width:5px;font-family:var(--mono)}
+.k-update{border-width:1px}
+.k-reject{border-style:dashed}
+.k-stop,.k-end{border-style:double;border-width:5px}
+.k-start{border-width:1px;background:var(--green)}
+.caption{font-size:26px}
+.main.stack .side>.expl{order:2}
+@container (max-width:520px){.caption{font-size:24px}}
+/* =================== FoodRoute x RouteBite skin (overrides the base styles above) =================== */
+:root{
+  --navy:#14213D; --navy-2:#22335C; --tang:#F28C28; --tang-ink:#A24E00; --tang-soft:#FFE2BF;
+  --cream:#FBF4E8; --paper:#FFFDF8; --sand:#F2E9D8; --road:#E3D9C3;
+  --ok:#2E9E5B; --ok-ink:#1B6F3E; --ok-soft:#CDEBD8; --bad:#D64545; --bad-ink:#A8261F; --bad-soft:#FBE1DD;
+  --ground:var(--cream); --ink:var(--navy); --ink-2:#47526B; --blue:var(--tang); --brown:var(--tang); --green:var(--ok-soft); --red:var(--bad);
+  --rule:#8B93A7; --hair:rgba(20,33,61,.22);
+}
+html{background:#E9E1D0}
+body{background:#E9E1D0;accent-color:var(--tang);caret-color:var(--tang-ink)}
+::selection{background:var(--tang);color:var(--navy)}
+*{scrollbar-color:var(--rule) var(--cream)}
+.frame{background:var(--cream);border:0}
+#gtBtn[aria-expanded="true"]{background:var(--tang);color:var(--navy);border-color:var(--tang)}
+
+/* ---- header: the dispatch rail ---- */
+.topbar{background:var(--navy);color:var(--cream);border-bottom:0;padding:12px 20px 14px;gap:10px 22px;align-items:center;justify-content:flex-start}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand svg{width:44px;height:44px;flex:none}
+.bname{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1}
+.bname b{color:var(--tang);font-weight:800}
+.rb{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;border:1px solid #4A5B86;border-radius:999px;color:var(--cream);white-space:nowrap}
+.rb svg{width:30px;height:30px}
+.rb span{font-weight:700;letter-spacing:.01em}
+.rb small{font-size:20px;color:#C9D0E2;font-weight:400}
+.topbar .pick{flex:1 1 100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px;border-top:1px solid #33446F;max-width:100%}
+.topbar .pick label{font-weight:700}
+.topbar select{background:var(--paper);color:var(--navy);border-color:var(--paper);min-height:44px;flex:1 1 260px;min-width:0;max-width:560px}
+.topbar button{background:transparent;color:var(--cream);border-color:#7D8CB3}
+.sheet .topbar button:hover:not(:disabled):not([aria-disabled="true"]){background:var(--navy-2);color:var(--cream)}
+.sheet .topbar button[aria-expanded="true"]:hover:not(:disabled){background:#FFA24D;color:var(--navy)}
+.topbar :focus-visible,.bottom :focus-visible{outline-color:#FFC27A}
+.topbar .note{flex-basis:100%;margin:0;color:#EEF1F8;max-width:75ch}
+.topbar .note b{color:#fff}
+
+/* ---- algorithm tabs = route modes ---- */
+.tabs{background:var(--sand);border-bottom:1px solid var(--navy);padding:0 20px}
+.tabs button{font-weight:700;color:var(--navy);border-bottom-width:5px;min-height:54px}
+.tabs button:hover{background:#EADFC8}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--tang);background:var(--cream);font-weight:800}
+.tabgloss{margin:0;padding:8px 20px;background:var(--cream);border-bottom:1px solid var(--hair);color:var(--ink-2)}
+.tabgloss b{color:var(--navy)}
+.params{background:var(--cream)}
+.params label{font-weight:600}
+.params .role{display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 4px;border:1px solid var(--navy);border-radius:999px;background:var(--paper);font-weight:600}
+.params .role svg,.ic{width:24px;height:24px;flex:none}
+select,input[type=number],textarea,input.gtf{background:var(--paper)}
+input[aria-invalid="true"],input.gtf[aria-invalid="true"]{background:var(--bad-soft);border-color:var(--bad-ink)}
+button:not(.primary):hover:not(:disabled):not([aria-disabled="true"]){background:var(--tang-soft)}
+button.primary{background:var(--tang);color:var(--navy);border-color:var(--navy);font-weight:800}
+button.primary:hover:not(:disabled):not([aria-disabled="true"]){background:#FFA24D}
+button.primary:disabled,button.primary[aria-disabled="true"]{background:transparent;color:var(--ink-2)}
+.banner{background:var(--bad-soft);border-bottom:3px solid var(--bad-ink)}
+.warns{background:var(--tang-soft)}
+
+/* ---- map ---- */
+.gcol{background:var(--paper);border-right:1px solid var(--navy)}
+.legend,.dhint,.scrollhint{color:var(--ink-2)}
+.mapnote{margin:4px 8px 0;font-size:20px;color:var(--ink-2)}
+.mapnote .ic{vertical-align:-5px;margin-right:2px}
+.wlab{stroke:var(--paper);fill:var(--navy)}
+.vtag{fill:var(--navy)}
+.badge-r circle{fill:var(--navy)}.badge-c circle{fill:var(--tang)}
+.badge-r use{color:var(--cream)}.badge-c use{color:var(--navy)}
+
+/* ---- side panel ---- */
+.side{background:var(--cream)}
+.caption{color:var(--navy);font-size:26px;font-weight:800}
+.result{border-top:2px solid var(--navy);border-bottom:1px solid var(--hair)}
+.result .red{color:var(--tang-ink)}
+.chip{background:var(--paper)}
+.chip.ok{background:var(--ok-soft)}
+.chip.cur{border-color:var(--tang-ink)}
+.chip.dash{border-color:var(--tang-ink)}
+tr.cur td{background:var(--tang-soft)}
+tr.path td{color:var(--tang-ink)}
+th{background:var(--cream)}
+.ticket{margin:0;padding:10px 12px;border-top:2px dashed var(--navy);border-bottom:2px dashed var(--navy);background:var(--paper)}
+.ticket h2{margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ticket h2 .ic{width:26px;height:26px}
+.stops{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin:0;padding:0;list-style:none}
+.stop{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 4px;border:2px solid var(--navy);border-radius:999px;background:var(--cream);font-family:var(--mono);font-weight:700}
+.stop.first{background:var(--navy);color:var(--cream)}
+.stop.last{background:var(--tang);color:var(--navy)}
+.stop svg{width:22px;height:22px}
+.arrow{color:var(--ink-2)}
+.ticket p{margin:6px 0 0}
+.ticket .tot{font-family:var(--mono);font-weight:800;color:var(--tang-ink)}
+
+/* explanation panel (re-skinned) */
+.extools button[aria-pressed="true"]{background:var(--tang-soft);border-color:var(--navy)}
+.kchip{background:var(--paper)}
+.k-start{background:var(--ok-soft)}
+.k-reject{border-color:var(--bad-ink);color:var(--bad-ink)}
+.k-decision{background:var(--navy);color:var(--cream)}
+.e-P{background:var(--tang-soft)}
+.gapbox{background:var(--tang-soft)}
+.calcbox{background:var(--paper)}
+
+/* ---- playback = delivery timeline ---- */
+.bottom{position:sticky;bottom:0;background:var(--navy);color:var(--cream);border-top:0;padding:10px 20px 12px;display:grid;gap:8px}
+.rail{position:relative;height:48px;margin:0 2px}
+.rail .road{position:absolute;left:58px;right:58px;top:21px;height:8px;border-radius:4px;background:#33446F}
+.rail .road::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:0;border-top:2px dashed #8E9BBE}
+.rail .lit{position:absolute;left:58px;top:21px;height:8px;border-radius:4px;background:var(--tang);width:calc((100% - 116px) * var(--p,0))}
+.rail .cap{position:absolute;top:10px;width:28px;height:28px;color:var(--cream)}
+.rail .cap.a{left:-2px}.rail .cap.b{right:-2px}
+.rail input[type=range]{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.rail:focus-within{outline:3px solid #FFC27A;outline-offset:3px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.ctrls .count{margin-left:auto;font-variant-numeric:tabular-nums}
+.bottom button{background:transparent;color:var(--cream);border-color:#7D8CB3}
+.sheet .bottom button:hover:not(:disabled):not([aria-disabled="true"]){background:var(--navy-2)}
+.bottom button.primary{background:var(--tang);color:var(--navy);border-color:var(--tang)}
+.sheet .bottom button.primary:hover:not(:disabled):not([aria-disabled="true"]){background:#FFA24D}
+.bottom button:disabled,.bottom button[aria-disabled="true"]{color:#9AA6C4;border-color:#4A5B86;opacity:1}
+.bottom button.primary[aria-disabled="true"]{background:transparent;color:#9AA6C4;border-color:#4A5B86}
+@media (prefers-reduced-motion:no-preference){.rail .lit{transition:width .25s ease-out}}
+
+/* ---- graph editor, re-skinned ---- */
+section.gt{background:var(--sand);border-bottom:1px solid var(--navy)}
+.gtbar{border-bottom-color:var(--hair)}
+.gtviews{border-bottom-color:var(--navy)}
+.gtviews button{color:var(--navy)}
+.gtviews button:hover{background:#EADFC8}
+.gtviews button[aria-selected="true"]{border-bottom-color:var(--tang)}
+.gted{border-right-color:var(--navy)}
+.gtitem.hot{background:var(--tang-soft)}
+.gtmsg.err{background:var(--bad-soft);border-color:var(--bad-ink)}
+.gtmsg.warn,.gtstatus,.gtconfirm{background:var(--tang-soft)}
+.gtstatus{background:var(--paper)}
+.gtstatus.bad{background:var(--bad-soft);border-color:var(--bad-ink)}
+.gtfoot{border-top-color:var(--navy)}
+.gtimperr{background:var(--bad-soft);border-color:var(--bad-ink)}
+.gtcanvas{background:var(--paper)}
+.gtcanvas path.ge{stroke:#7E879A;stroke-dasharray:9 8}
+.gtcanvas g.hot path.ge{stroke:var(--tang);stroke-width:8;stroke-dasharray:none;stroke-linecap:round}
+input.gtf[data-warn="1"]{background:var(--tang-soft);border-color:var(--navy)}
+.gtconfirm{border-bottom-color:var(--tang)}
+.gtbadge.live{background:var(--ok-soft)}
+.gt h2{display:flex;align-items:center;gap:8px}
+.gt h2 .ic{width:24px;height:24px}
+
+@container (max-width:900px){
+  .rb small{display:none}
+}
+@container (max-width:520px){
+  .topbar{padding:10px 12px 12px;gap:8px 12px}
+  .brand svg{width:38px;height:38px}.bname{font-size:26px}
+  .topbar .pick{order:3}.topbar .note{order:4}
+  .rb{padding:2px 10px 2px 6px}.rb svg{width:26px;height:26px}
+  .topbar .pick{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  .topbar .pick label{grid-area:1/1}.topbar .pick button{grid-area:1/2}.topbar .pick select{grid-area:2/1/3/3;max-width:none}
+  .tabs{padding:0 6px}.tabgloss{display:none}
+  .bottom{padding:6px 12px 8px;gap:4px}
+  .rail{height:40px}.rail .road{top:16px}.rail .lit{top:16px}.rail .cap{top:6px}
+  .tabs button{min-height:48px}
+  .topbar{gap:6px 12px}.topbar .pick{padding-top:6px}
+  .ctrls .count{flex-basis:100%;margin-left:0}
+  .topbar .note,.mapnote{display:none}
+  .caption{font-size:24px}
+}
+
+#gtAdd{background:var(--tang-soft);font-weight:700}
+.gtbadge.draft{background:var(--paper)}
+
+.topbar .pick{padding-top:8px}
+.tabgloss{padding:6px 20px}
+
+/* the map is a scroll window when stacked (as approved); give it the room the slimmer header frees */
+.main.stack .canvas{max-height:max(300px,calc(100vh - 540px))}
+
+/* desktop: the map stays beside the explanation; header rows and gloss fold into fewer lines */
+@container (min-width:901px){
+  .main:not(.stack) .canvas{position:sticky;top:12px;max-height:calc(100vh - 160px)}
+  .topbar .pick{flex:0 1 640px;border-top:0;padding-top:0}
+  .topbar .note{flex:1 1 280px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .tabs{position:relative}
+  .tabgloss{margin-top:-54px;height:54px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px;background:transparent;border-bottom:0;pointer-events:none;position:relative}
+  .tabgloss + .params{border-top:1px solid var(--hair)}
+}
+@container (max-width:520px){
+}
+
+/* ===================== compact Inspector, RouteBite Courier, capsule labels ===================== */
+/* ---- compact Inspector: short WHAT / WHY / RESULT, details on demand ---- */
+.expl.compact h2{margin:8px 0 2px}
+.expl.compact ul.exl li{margin:2px 0}
+.extools button[data-ex="all"][aria-pressed="true"]{background:var(--tang-soft);border-width:3px;padding:2px 12px;font-weight:700}
+.exbtn{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;text-align:left;border:0;border-top:1px solid var(--hair);background:transparent;min-height:44px;padding:6px 4px;font-weight:700}
+.exbtn:hover{background:var(--tang-soft)}
+.exbtn .chev{width:20px;height:20px;flex:none}
+.exbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.exn{display:inline-block;min-width:1.6em;padding:0 6px;border:1px solid var(--navy);border-radius:999px;text-align:center;font:700 20px/1.3 var(--mono)}
+.exsub{flex-basis:100%;padding-left:28px;font:400 20px/1.35 var(--mono);color:var(--ink-2)}
+.exbody{padding:2px 0 8px 28px}
+.exbody .concept{margin:0;padding-top:0;border-top:0}
+.exbody .gapbox{margin-top:0}
+.statebox{border-top:2px solid var(--navy);margin-top:6px}
+.statebox .exbtn{border-top:0}
+.statebox .exbody{padding-left:0}
+@media (prefers-reduced-motion:no-preference){.exbtn .chev{transition:transform .15s ease-out}}
+
+/* ---- RouteBite Courier (algorithm cursor) ---- */
+.courierline{display:flex;align-items:center;gap:8px;margin:4px 8px 0;line-height:1.3}
+.courierline .ic{width:34px;height:26px;flex:none;color:var(--navy)}
+.courierline.none{color:var(--ink-2)}
+.courier rect{fill:var(--navy);stroke:var(--tang);stroke-width:3}
+.courier use{color:var(--cream)}
+.courier.tone-ok rect{stroke:var(--ok)}
+.courier.tone-bad rect{stroke:var(--bad);stroke-dasharray:6 4}
+@media (prefers-reduced-motion:no-preference){.courier{transition:transform .3s ease-out}}
+
+/* ---- Weight labels: capsule that never fights the road ---- */
+.wpill{fill:#FFFDF8;stroke:#14213D;stroke-opacity:.45;stroke-width:1.5}
+.wpill.hot{stroke:#F28C28;stroke-opacity:1;stroke-width:3}
+.wpill.bad{stroke:#D64545;stroke-opacity:1;stroke-width:2.5;stroke-dasharray:4 3}
+.wlab{stroke:none}
+
+/* ---- footer grid: same visual order on desktop; count moves up beside the rail on mobile ---- */
+.bottom{display:grid;grid-template-columns:1fr auto;grid-template-areas:"rail rail" "ctrls count";align-items:center;gap:8px 12px}
+.bottom .rail{grid-area:rail}.bottom .ctrls{grid-area:ctrls}.bottom .count{grid-area:count;margin:0;font-variant-numeric:tabular-nums}
+
+/* ---- mobile first viewport: reclaim vertical space without shrinking text ---- */
+.params .rt{display:inline}
+@container (max-width:520px){
+  .bottom{grid-template-areas:"rail count" "ctrls ctrls";gap:4px 10px}
+  .topbar .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+  .topbar .pick label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .topbar .pick select{grid-area:1/1;min-width:0;width:100%}
+  .topbar .pick button{grid-area:1/2}
+  .params label{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+  .params .fld{flex-basis:100%}
+  .params .role{padding:0 4px}
+  .params .rt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .courierline{margin-top:2px}.courierline b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+
+/* stacked (mobile) map window: as tall as the freed header space allows */
+.main.stack .canvas{max-height:max(340px,calc(100vh - 500px))}
+
+/* ---- reviewer fixes ---- */
+.courier .tether{fill:none;stroke:var(--navy);stroke-width:3;stroke-linecap:round}
+.courier .tdot{fill:var(--navy);stroke:var(--paper);stroke-width:2}
+.courier .xmark circle{fill:var(--bad);stroke:var(--paper);stroke-width:2.5}
+.courier .xmark path{stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none}
+.wpill.ok{stroke:#2E9E5B;stroke-opacity:1;stroke-width:2.5}
+.wlead{fill:none;stroke-width:2.5;stroke-linecap:round}
+.rail .stepdot{position:absolute;top:13px;width:24px;height:24px;border-radius:50%;background:var(--tang);border:3px solid var(--cream);left:calc(58px + (100% - 116px) * var(--p,0) - 12px)}
+@media (prefers-reduced-motion:no-preference){.rail .stepdot{transition:left .25s ease-out}}
+.extools{flex-wrap:nowrap}.extools button{padding:4px 10px;white-space:nowrap}
+.sh{display:none}
+@container (max-width:520px){
+  .rail .stepdot{top:9px}
+  .sh{display:inline}.lg{display:none}
+}
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="rbBite"><rect width="40" height="40" fill="#fff"/><circle cx="32.2" cy="7.2" r="5.6" fill="#000"/><circle cx="36.6" cy="14.6" r="3.8" fill="#000"/><circle cx="25.6" cy="2.6" r="3.4" fill="#000"/></mask>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-6.8-5.8-6.8-11a6.8 6.8 0 0 1 13.6 0c0 5.2-6.8 11-6.8 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-restaurant" viewBox="0 0 24 24"><path d="M3 17.5h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.8 17.5a7.2 7.2 0 0 1 14.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 10.3V8.4m-1.8 0h3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.2 14.2a4 4 0 0 1 2-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h12V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.2 19.5v-5h3.6v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3.2 20 7.4v9.2l-8 4.2-8-4.2V7.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4.2 7.6 12 11.8l7.8-4.2M12 11.8v8.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-scooter" viewBox="0 0 36 28"><circle cx="8" cy="21.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="29" cy="21.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.8 21.5h12.4M12 21.5c0-4 1-6.6 4.2-6.6h6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.2 20.6 27.3 10h4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.5" y="4.5" width="11" height="9.5" rx="1.8" fill="var(--tang,#F28C28)" stroke="currentColor" stroke-width="2"/><path d="M8 4.5v9.5" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-fr" viewBox="0 0 40 40"><path d="M20 38.5S6.5 27.6 6.5 16.8a13.5 13.5 0 0 1 27 0C33.5 27.6 20 38.5 20 38.5z" fill="#F28C28"/><circle cx="20" cy="16.8" r="6.2" fill="#FBF4E8"/><circle cx="20" cy="16.8" r="2.6" fill="#14213D"/></symbol>
+  <symbol id="i-rb" viewBox="0 0 40 40"><path d="M20 38.5S6.5 27.6 6.5 16.8a13.5 13.5 0 0 1 27 0C33.5 27.6 20 38.5 20 38.5z" fill="#FBF4E8" mask="url(#rbBite)"/><circle cx="19" cy="17.5" r="5.4" fill="#14213D"/><circle cx="19" cy="17.5" r="2.5" fill="#F28C28"/></symbol>
+</svg>
 <main class="stage">
 <div class="frame" id="frame">
 <div class="sheet">
   <header class="topbar">
-    <h1>CSS113 โปรแกรมวางเส้นทาง<span class="nb">ส่งอาหาร</span></h1>
+    <a class="brand" href="#" aria-label="FoodRoute"><svg aria-hidden="true"><use href="#i-fr"/></svg><span class="bname">Food<b>Route</b></span></a>
+    <span class="rb" role="img" aria-label="RouteBite"><svg aria-hidden="true"><use href="#i-rb"/></svg><span>RouteBite</span><small>Graph Algorithm Powered</small></span>
     <div class="pick">
-      <label for="sample">กราฟตัวอย่าง</label>
+      <label for="sample">แผนที่ตัวอย่าง</label>
       <select id="sample"></select>
-      <button type="button" id="gtBtn" aria-expanded="false" aria-controls="gtbox">แก้ไขข้อมูลกราฟ</button>
+      <button type="button" id="gtBtn" aria-expanded="false" aria-controls="gtbox"><span class="lg">แก้ไขข้อมูลกราฟ</span><span class="sh">แก้ไขกราฟ</span></button>
     </div>
+    <p class="note" id="sampleNote" aria-live="polite" hidden></p>
   </header>
-  <section class="gt" id="gtbox" hidden>
-    <div class="body">
-      <label for="gtext">ข้อมูลกราฟ: บรรทัดแรกคือ <span class="mono">N M</span> จากนั้นเขียน Edge เป็น <span class="mono">u v w</span> บรรทัดละหนึ่งเส้น</label>
-      <textarea id="gtext" rows="6" spellcheck="false"></textarea>
-      <div class="row"><button type="button" id="apply">โหลดข้อมูลกราฟ</button><span class="muted">หน้าเว็บส่งข้อความนี้ให้เซิร์ฟเวอร์ตามที่พิมพ์ ไม่ได้ตรวจสอบเอง</span></div>
+  <div class="gtconfirm" id="gtConfirm" hidden role="alertdialog" aria-labelledby="gtConfirmTxt">
+    <p id="gtConfirmTxt"></p>
+    <button type="button" id="gtConfirmYes" class="primary">ทิ้งการแก้ไขและเปลี่ยน</button>
+    <button type="button" id="gtConfirmNo">ยกเลิก</button>
+  </div>
+  <section class="gt" id="gtbox" hidden aria-label="ตัวแก้ไขกราฟ">
+    <div class="gtbar">
+      <p id="gtCopy"></p>
+      <button type="button" id="gtReset">คืนค่าตามตัวอย่างเดิม</button>
     </div>
+    <div class="gtviews" role="tablist" aria-label="มุมมองตัวแก้ไขกราฟ" id="gtViews">
+      <button type="button" role="tab" id="gtv-edit" data-v="edit" aria-selected="true" aria-controls="gtEd">ตารางข้อมูล</button>
+      <button type="button" role="tab" id="gtv-draft" data-v="draft" aria-selected="false" aria-controls="gtPv" tabindex="-1">ฉบับร่าง</button>
+      <button type="button" role="tab" id="gtv-live" data-v="live" aria-selected="false" aria-controls="gtPv" tabindex="-1">กราฟที่โหลดแล้ว</button>
+    </div>
+    <div class="gtgrid" id="gtGrid" data-view="edit">
+      <div class="gted" id="gtEd" role="tabpanel" aria-labelledby="gtv-edit">
+        <h2 id="gtHN"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>จุดบนแผนที่ (จำนวน Vertex)</h2>
+        <div class="gtnrow">
+          <label for="gtN">N =</label>
+          <input id="gtN" class="gtf" inputmode="numeric" autocomplete="off" aria-describedby="gtNHelp gtNMsg">
+          <span id="gtNHelp" class="mono"></span>
+        </div>
+        <div id="gtNMsg"></div>
+        <h2 id="gtHE"><svg class="ic" aria-hidden="true"><use href="#i-scooter"/></svg>ถนนระหว่างจุด (Edge)</h2>
+        <p class="muted" style="margin:0 0 6px">หนึ่งแถวคือหนึ่งเส้น ใส่หมายเลข Vertex ปลายทั้งสองข้างกับน้ำหนัก เส้นไม่มีทิศทาง: 0 → 1 กับ 1 → 0 เป็นเส้นเดียวกัน</p>
+        <div class="gthead" aria-hidden="true"><span>#</span><span>จาก</span><span>ถึง</span><span>น้ำหนัก</span><span></span></div>
+        <ol class="gtlist" id="gtRows" aria-labelledby="gtHE"></ol>
+        <div class="gtadd">
+          <button type="button" id="gtAdd">เพิ่ม Edge</button>
+          <span id="gtCount" class="muted mono"></span>
+        </div>
+        <p class="gtundo" id="gtUndo" hidden></p>
+        <details class="gtadv" id="gtAdv">
+          <summary>นำเข้าจากข้อความ (ผู้ที่คุ้นเคยรูปแบบเดิม)</summary>
+          <p class="muted" style="margin:6px 0">วางข้อความรูปแบบเดิม บรรทัดแรก <span class="mono">N M</span> ตามด้วย <span class="mono">u v w</span> บรรทัดละเส้น การนำเข้าจะแทนที่ตารางด้านบน และยังไม่โหลดเข้ากราฟจนกว่าจะกด "โหลดกราฟนี้"</p>
+          <label for="gtImp">ข้อความกราฟรูปแบบเดิม</label>
+          <textarea id="gtImp" rows="6" spellcheck="false"></textarea>
+          <button type="button" id="gtImpBtn">นำเข้าเป็นตาราง</button>
+          <div id="gtImpErr" role="alert"></div>
+        </details>
+      </div>
+      <div class="gtpv" id="gtPv" role="tabpanel" aria-labelledby="gtv-draft"></div>
+    </div>
+    <div class="gtfoot">
+      <div class="gtstatus" id="gtStatus"></div>
+      <div class="gtloadwrap">
+        <button type="button" class="primary" id="gtLoad">โหลดกราฟนี้</button>
+        <span class="muted" id="gtLoadHelp"></span>
+      </div>
+    </div>
+    <p class="sr" id="gtLive" role="status" aria-live="polite"></p>
   </section>
   <div class="tabs" role="tablist" aria-label="อัลกอริทึม" id="tabs"></div>
+  <p class="tabgloss" id="tabgloss"></p>
   <div class="params" id="params"></div>
   <p class="banner" id="banner" role="alert" hidden></p>
   <p class="warns" id="warns" hidden></p>
@@ -172,12 +589,20 @@ tr.path td{color:var(--red);font-weight:700}
     <div class="side" id="side"></div>
   </div>
   <footer class="bottom">
-    <button type="button" id="bBack">ย้อนกลับ</button>
-    <button type="button" id="bPlay">เล่น</button>
-    <button type="button" id="bNext" class="primary">ถัดไป</button>
-    <button type="button" id="bRestart">เริ่มใหม่</button>
+    <div class="rail" id="frail" style="--p:0">
+      <span class="road" aria-hidden="true"></span><span class="lit" aria-hidden="true"></span>
+      <svg class="cap a" id="capA" aria-hidden="true"><use href="#i-restaurant"/></svg><svg class="cap b" id="capB" aria-hidden="true"><use href="#i-home"/></svg>
+      <span class="stepdot" aria-hidden="true"></span>
+      <input id="scrub" type="range" min="1" max="1" step="1" value="1" aria-label="เลื่อนไปยังขั้นตอนของอัลกอริทึม">
+    </div>
+    <div class="ctrls">
+      <button type="button" id="bBack">ย้อนกลับ</button>
+      <button type="button" id="bPlay">เล่น</button>
+      <button type="button" id="bNext" class="primary">ถัดไป</button>
+      <button type="button" id="bRestart">เริ่มใหม่</button>
+      <p class="sr" id="live" role="status" aria-live="polite"></p>
+    </div>
     <span class="count" id="count" aria-live="polite"></span>
-    <p class="sr" id="live" role="status" aria-live="polite"></p>
   </footer>
 </div>
 </div>
@@ -440,28 +865,34 @@ function drawCanvas(tr, view) {
   const exh = isD && tr.steps[S.step].type === "done" && isExhaustive(tr);
   const order = ["none", "frontier", "tree", "active", "result", "rejected"], parts = [];
   const sty = {
-    none: 'stroke="#2B7A9B" stroke-width="' + (R.E.length > 40 ? 1.6 : 2.5) + '"', frontier: 'stroke="#A0703B" stroke-width="4"', tree: 'stroke="#1E2B33" stroke-width="4.5"',
-    active: 'stroke="#A0703B" stroke-width="8" stroke-linecap="round"', result: 'stroke="#D4281E" stroke-width="7" stroke-linecap="round"', rejected: 'stroke="#1E2B33" stroke-width="3" stroke-dasharray="9 7"'
+    none: 'stroke="#7E879A" stroke-width="' + (R.E.length > 40 ? 1.8 : 2.8) + '" stroke-dasharray="9 8"', frontier: 'stroke="#F28C28" stroke-width="4.5"', tree: 'stroke="#2E9E5B" stroke-width="5.5"',
+    active: 'stroke="#F28C28" stroke-width="8" stroke-linecap="round"', result: 'stroke="#F28C28" stroke-width="7" stroke-linecap="round"', rejected: 'stroke="#D64545" stroke-width="3.2" stroke-dasharray="9 7"'
   };
-  for (const lvl of order) for (const e of R.E) { const s = view.Ed.get(e.u + "-" + e.v) || "none"; if (s === lvl) parts.push('<path d="' + e.d + '" fill="none" ' + sty[s] + '><title>Edge ' + e.u + '–' + e.v + ', Weight ' + e.w + '</title></path>'); }
-  for (const e of R.E) if ((view.Ed.get(e.u + "-" + e.v)) === "rejected") { const c = e.cross; parts.push('<g stroke="#1E2B33" stroke-width="3.5" stroke-linecap="round"><path d="M' + (c.x - 9) + " " + (c.y - 9) + "L" + (c.x + 9) + " " + (c.y + 9) + "M" + (c.x + 9) + " " + (c.y - 9) + "L" + (c.x - 9) + " " + (c.y + 9) + '"/></g>'); }
-  for (const e of R.E) parts.push('<text class="wlab" x="' + e.label.x + '" y="' + (e.label.y + 7.5) + '">' + e.w + '</text>'); // labels sit under vertices: a collision can hide a label, never a vertex name
+  const roadW = R.E.length > 40 ? 9 : 13;
+  for (const e of R.E) parts.push('<path d="' + e.d + '" fill="none" stroke="#E3D9C3" stroke-width="' + roadW + '" stroke-linecap="round"/>'); // the road surface under every Edge
+  for (const lvl of order) for (const e of R.E) { const s = view.Ed.get(e.u + "-" + e.v) || "none"; if (s === lvl) { if (s === "result") parts.push('<path d="' + e.d + '" fill="none" stroke="#14213D" stroke-width="13" stroke-linecap="round"/>'); parts.push('<path d="' + e.d + '" fill="none" ' + sty[s] + '><title>Edge ' + e.u + '–' + e.v + ', Weight ' + e.w + '</title></path>'); } }
+  for (const e of R.E) if ((view.Ed.get(e.u + "-" + e.v)) === "rejected") { const c = e.cross; parts.push('<g stroke="#D64545" stroke-width="4" stroke-linecap="round"><path d="M' + (c.x - 9) + " " + (c.y - 9) + "L" + (c.x + 9) + " " + (c.y + 9) + "M" + (c.x + 9) + " " + (c.y - 9) + "L" + (c.x - 9) + " " + (c.y + 9) + '"/></g>'); }
+  const LP = placeLabels(R, view), LCOL = { result: "#F28C28", active: "#F28C28", tree: "#2E9E5B", rejected: "#D64545" };
+  for (const e of R.E) { const lp = LP.pos.get(e.idx), s = lp.st, wd = String(e.w).length * 13.4 + 14; if (lp.moved) parts.push('<path class="wlead" d="M' + lp.ax + " " + lp.ay + "L" + lp.x + " " + lp.y + '" stroke="' + LCOL[s] + '"/>'); parts.push('<rect class="wpill' + (s === "result" || s === "active" ? " hot" : s === "rejected" ? " bad" : s === "tree" ? " ok" : "") + '" x="' + (lp.x - wd / 2) + '" y="' + (lp.y - 16) + '" width="' + wd + '" height="32" rx="9"/><text class="wlab" x="' + lp.x + '" y="' + (lp.y + 7.5) + '">' + e.w + '</text>'); }
   const tags = [];
   for (let v = 0; v < tr.n; v++) {
-    const p = g.pos[v], s = view.V[v], fill = s.s === "visited" ? "#2B7A9B" : s.s === "settled" ? "#CFE3C8" : "#EEF2F0";
-    const txt = s.s === "visited" ? "#FFFFFF" : "#1E2B33"; let ring = 'stroke="#1E2B33" stroke-width="2.5"';
-    if (s.s === "frontier") ring = 'stroke="#A0703B" stroke-width="4" stroke-dasharray="7 5"';
-    if (s.res) ring = 'stroke="#D4281E" stroke-width="4"';
-    if (s.tag) ring = 'stroke="#1E2B33" stroke-width="7"';
+    const p = g.pos[v], s = view.V[v], fill = s.s === "visited" ? "#14213D" : s.s === "settled" ? "#BFE6CC" : "#FFFDF8";
+    const txt = s.s === "visited" ? "#FBF4E8" : "#14213D"; let ring = 'stroke="#14213D" stroke-width="2.5"';
+    if (s.s === "frontier") ring = 'stroke="#F28C28" stroke-width="4.5" stroke-dasharray="7 5"';
+    if (s.res) ring = 'stroke="#F28C28" stroke-width="4.5"';
+    if (s.tag) ring = 'stroke="#14213D" stroke-width="7"';
     let g2 = '<g><title>Vertex ' + v + (isD ? ': ' + (s.d === null ? (exh ? UR : NR) : 'ระยะทาง ' + s.d) : '') + '</title>';
-    if (s.res) g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (G.R + 8) + '" fill="none" stroke="#D4281E" stroke-width="3"/>';
+    if (s.res) g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (G.R + 8) + '" fill="none" stroke="#F28C28" stroke-width="3.5"/>';
     g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + G.R + '" fill="' + fill + '" ' + ring + '/>';
     if (isD) {
       const dd = s.d === null ? "∞" : String(s.d);
       g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y - 4) + '" style="fill:' + txt + '">' + v + '</text><text class="vdist" x="' + p.x + '" y="' + (p.y + 21) + '" style="fill:' + txt + '">' + dd + '</text>';
     } else g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y + 8) + '" style="fill:' + txt + '">' + v + '</text>';
-    if (s.tag) tags.push('<text class="vtag" x="' + R.tags[v].x + '" y="' + R.tags[v].y + '" style="paint-order:stroke;stroke:#EEF2F0;stroke-width:7px;stroke-linejoin:round">ปัจจุบัน</text>');
-    parts.push(g2 + '</g>');
+    if (s.tag) tags.push('<text class="vtag" x="' + R.tags[v].x + '" y="' + R.tags[v].y + '" style="paint-order:stroke;stroke:#FFFDF8;stroke-width:7px;stroke-linejoin:round">ปัจจุบัน</text>');
+    let badge = "";
+    if (algo !== "kruskal" && v === tr.params.start) badge += '<g class="badge-r"><title>Vertex ' + v + ': จุดเริ่มต้น (ภาพแทนบทบาท: ร้านอาหาร)</title><circle cx="' + (p.x + 27) + '" cy="' + (p.y - 27) + '" r="15" stroke="#FFFDF8" stroke-width="3"/><use href="#i-restaurant" x="' + (p.x + 27 - 10) + '" y="' + (p.y - 27 - 10) + '" width="20" height="20"/></g>';
+    if (isD && v === tr.params.end) badge += '<g class="badge-c"><title>Vertex ' + v + ': ปลายทาง (ภาพแทนบทบาท: ลูกค้า)</title><circle cx="' + (p.x + 27) + '" cy="' + (p.y + 27) + '" r="15" stroke="#FFFDF8" stroke-width="3"/><use href="#i-home" x="' + (p.x + 27 - 10) + '" y="' + (p.y + 27 - 10) + '" width="20" height="20"/></g>';
+    parts.push(g2 + badge + '</g>');
   }
   parts.push(tags.join(""));
   const minW = Math.ceil(g.w * 0.93); // 22px text x 0.93 = 20.5px: the 20px floor holds at this scale
@@ -470,9 +901,9 @@ function drawCanvas(tr, view) {
   const legend = isD ? '<p class="legend">∞ = ' + (exh ? UR + " (Unreachable)" : NR + " (Not Reached)") + '</p>' : "";
   const st0 = R.stats, denseHint = (st0.following > 0 || st0.touching > 0 || st0.labelsBeside > 0 || st0.labelsCovered > 0) ? '<p class="dhint">กราฟหนาแน่น: Edge บางเส้นอยู่ชิดกัน' + (st0.labelsBeside ? ' และ Weight บางค่าอยู่ข้างเส้น' : '') + (st0.labelsCovered ? ' มี ' + st0.labelsCovered + ' ค่าถูกบังบางส่วน: เปิด "แก้ไขข้อมูลกราฟ" เพื่ออ่านค่าทั้งหมด' : '') + '</p>' : "";
   const keepLeft = $("canvas").scrollLeft, keepTop = $("canvas").scrollTop, srList = '<ul class="sr">' + R.E.map(e => '<li>Edge ' + e.u + ' ถึง ' + e.v + ', Weight ' + e.w + '</li>').join("") + '</ul>';
-  $("cnotes").innerHTML = legend + denseHint; $("chint").innerHTML = hintHTML;
-  $("canvas").innerHTML = '<svg role="img" aria-label="กราฟมี ' + tr.n + ' Vertex และ ' + tr.edges.length + ' Edge จัดวางตามตารางคงที่" viewBox="0 ' + g.vy0 + ' ' + g.w + ' ' + g.vh + '" style="min-width:' + minW + 'px">' + parts.join("") + '</svg>' + srList;
-  $("canvas").scrollLeft = keepLeft; $("canvas").scrollTop = keepTop;
+  $("cnotes").innerHTML = '<p class="courierline" id="cline"></p>' + legend + denseHint + (algo === "kruskal" ? "" : '<p class="mapnote">' + ic("i-restaurant") + "จุดเริ่มต้น" + (isD ? " " + ic("i-home") + "ปลายทาง" : "") + " · ไอคอนเป็นภาพแทนบทบาท ตัวเลข Vertex และ Weight เป็นข้อมูลจริง</p>"); $("chint").innerHTML = hintHTML;
+  $("canvas").innerHTML = '<svg role="img" aria-label="กราฟมี ' + tr.n + ' Vertex และ ' + tr.edges.length + ' Edge จัดวางตามตารางคงที่" viewBox="0 ' + (g.vy0 - 40) + ' ' + g.w + ' ' + (g.vh + 80) + '" style="min-width:' + minW + 'px">' + parts.join("") + '</svg>' + srList;
+  placeCourier(tr, R, view); $("canvas").scrollLeft = keepLeft; $("canvas").scrollTop = keepTop;
   $("shint").hidden = !($("canvas").scrollWidth > $("canvas").clientWidth + 2);
   return R;
 }
@@ -486,8 +917,8 @@ function stripBuild(tr, host) {
   const avail = Math.max(host.clientWidth, 280), ux = maxD > 0 ? Math.max(30, (avail - 2 * PADL - 8) / maxD) : 0;
   const W = Math.ceil(2 * PADL + maxD * ux + 8), axisY = 24 + maxStack * 40 + 6, H = axisY + 40;
   let h = '<svg role="img" aria-label="แถบเส้นชั้นระยะทาง" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
-  h += '<line x1="' + PADL + '" x2="' + (W - 8) + '" y1="' + axisY + '" y2="' + axisY + '" stroke="#1E2B33" stroke-width="1"/>';
-  vs.forEach(d => { const x = PADL + d * ux; h += '<line x1="' + x + '" x2="' + x + '" y1="6" y2="' + (axisY + 6) + '" stroke="#1E2B33" stroke-opacity=".28" stroke-width="1"/><text class="tk" x="' + x + '" y="' + (axisY + 28) + '">' + d + "</text>"; });
+  h += '<line x1="' + PADL + '" x2="' + (W - 8) + '" y1="' + axisY + '" y2="' + axisY + '" stroke="#14213D" stroke-width="1"/>';
+  vs.forEach(d => { const x = PADL + d * ux; h += '<line x1="' + x + '" x2="' + x + '" y1="6" y2="' + (axisY + 6) + '" stroke="#14213D" stroke-opacity=".28" stroke-width="1"/><text class="tk" x="' + x + '" y="' + (axisY + 28) + '">' + d + "</text>"; });
   for (let v = 0; v < tr.n; v++) h += '<g class="mk" id="mk' + v + '" style="display:none"><circle r="17"/><text y="7">' + v + "</text></g>";
   host.innerHTML = '<div class="stripwrap">' + h + "</svg></div>" + (W > host.clientWidth + 2 ? '<p class="scrollhint">เลื่อนแถบระยะทางไปทางขวาเพื่อดูค่าที่เหลือ</p>' : "");
   strip = { id: tr.id, ux, PADL, axisY, node: host.firstChild };
@@ -501,8 +932,8 @@ function stripUpdate(tr, i, host) {
     const k = cols.get(d).indexOf(v), x = strip.PADL + d * strip.ux, y = strip.axisY - 24 - k * 40, settled = st.settled.includes(v);
     el.style.display = ""; el.style.transform = "translate(" + x + "px," + y + "px)";
     const c = el.firstChild, onPath = fin && ev.result.path.includes(v);
-    c.setAttribute("fill", settled ? "#CFE3C8" : "#EEF2F0");
-    c.setAttribute("stroke", onPath ? "#D4281E" : settled ? "#1E2B33" : "#A0703B");
+    c.setAttribute("fill", settled ? "#BFE6CC" : "#FFFDF8");
+    c.setAttribute("stroke", onPath ? "#F28C28" : settled ? "#14213D" : "#A24E00");
     c.setAttribute("stroke-width", onPath ? 5 : 2.5);
     if (settled) c.removeAttribute("stroke-dasharray"); else c.setAttribute("stroke-dasharray", "5 4");
   }
@@ -553,13 +984,15 @@ function resultOf(tr, ev) {
   }
   const tot = st.total, c = done ? ' class="red"' : "";
   let label = "MST ณ ตอนนี้";
-  if (done) label = tr.algo === "prim" ? (ev.result.complete ? "Minimum Spanning Tree (MST)" : `ต้นไม้จาก Vertex ${tr.params.start} (Vertex อื่น${UR})`) : (ev.result.is_forest ? "Minimum Spanning Forest" : "Minimum Spanning Tree (MST)");
+  if (done) label = tr.algo === "prim" ? (ev.result.complete ? "Minimum Spanning Tree (MST)" : `ต้นไม้จาก Vertex ${tr.params.start} (Vertex อื่น${UR})`) : (ev.result.is_forest ? "Minimum Spanning Forest (MSF)" : "Minimum Spanning Tree (MST)");
   return "<b>" + label + "</b> <span" + c + ">" + st.mst.length + " Edge น้ำหนักรวม " + tot + "</span>";
 }
 function sideHTML(tr, i, view) {
   const ev = tr.steps[i], st = ev.state, a = tr.algo; let h = "";
-  h += '<p class="caption">' + nb(esc(captionOf(tr, ev))) + "</p>";
-  h += '<p class="result">' + nb(resultOf(tr, ev)) + "</p>";
+  const EXP = explainHTML(tr, i); h += EXP.html; window.__live = EXP.live;
+  if (ev.type !== "done") h += '<p class="result">' + nb(resultOf(tr, ev)) + "</p>";
+  h += ticketHTML(tr, ev);
+  h += '<div class="statebox">' + secBtn("state", "โครงสร้างข้อมูลและตาราง", null, 0) + '<div class="exbody" id="exs-state"' + (EX.open.state ? "" : " hidden") + ">";
   if (a === "dfs") {
     h += "<h2>Stack (ด้านบนอยู่ทางขวา)</h2>" + chips(st.stack, (x, k) => '<span class="chip' + (k === st.stack.length - 1 ? " cur" : "") + '">' + x[0] + '<span class="muted"> ←' + (x[1] === null ? "เริ่ม" : x[1]) + "</span></span>");
     h += "<h2>Edge ของต้นไม้</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
@@ -585,6 +1018,7 @@ function sideHTML(tr, i, view) {
     h += "<h2>กลุ่ม Union-Find</h2>" + chips(st.components, c => '<span class="chip wrap' + (c.length > 1 ? " ok" : "") + '">{' + c.join(", ") + "}</span>");
     h += "<h2>Edge ของ MST</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>");
   }
+  h += "</div></div>";
   return h;
 }
 function bandHTML(tr, i) {
@@ -592,6 +1026,369 @@ function bandHTML(tr, i) {
   ev.state.dist.forEach((d, v) => { if (d === null) list.push(v); });
   return '<div class="band"><span class="lbl">' + word + '</span><span class="mono">∞</span>' + (list.length ? list.map(v => '<span class="chip">' + v + "</span>").join("") : '<span class="muted">ไม่มี</span>') + "</div>";
 }
+
+/* ================= algorithm explanation module (reads trace only; never recomputes an algorithm) =================
+   Evidence tags: T = a field of the current event, D = comparison of the current event with the previous event/state (no re-execution),
+   C = textbook concept or an implementation rule read from src/algorithms.py, P = proposed future trace field (not a fact yet). */
+const EX = { evidence: false, open: { why: false, res: false, calc: false, concept: false, gap: false, state: window.innerWidth > 700 } };
+const ETAG = { T: "trace", D: "เทียบ trace", C: "แนวคิด", P: "ข้อเสนอ" };
+const L = (t, e, s) => ({ t, e, s });
+const vs = a => a.join(", ");
+const lvMap = (treeEdges) => { const m = new Map(); treeEdges.forEach(([p, c]) => m.set(c, p)); return m; };
+function levelOf(treeEdges, start, v) { const m = lvMap(treeEdges); let d = 0, x = v; while (x !== start && m.has(x)) { x = m.get(x); d++; } return x === start ? d : null; }
+const degOf = (tr, v) => tr.edges.filter(e => e[0] === v || e[1] === v).length;
+const grp = (comps, v) => comps.find(c => c.includes(v)) || [v];
+const pathTo = (parent, v) => { const p = []; let x = v, g = 0; while (x !== null && g++ < 99) { p.push(x); x = parent[x]; } return p.reverse(); };
+const fmtE = e => e[0] + "–" + e[1] + " (" + e[2] + ")";
+const fmtHeapP = h => h.map(x => "(" + x[0] + "," + x[1] + "," + x[2] + ")");
+
+function explain(tr, i) {
+  const ev = tr.steps[i], f = ev.focus, st = ev.state, pv = i > 0 ? tr.steps[i - 1] : null, ps = pv ? pv.state : null, p = tr.params, a = tr.algo, n = tr.n;
+  const X = { kind: "update", label: "ปรับสถานะ", what: "", why: [], calc: [], res: [], gap: [], concept: null, done: false };
+  const key = a + ":" + ev.type;
+  const K = (kind, label) => { X.kind = kind; X.label = label; };
+  switch (key) {
+    /* ---------------- DFS ---------------- */
+    case "dfs:init":
+      K("start", "เริ่มต้น"); X.what = "เริ่ม DFS ที่ Vertex " + p.start + " โดยใส่ลงใน Stack";
+      X.why.push(L("DFS ใช้ Stack (เข้าหลังออกก่อน) จึงต้องมีรายการตั้งต้นให้ดึงออกมาทำ", "C"));
+      X.res.push(L("Stack = [" + vs(st.stack.map(x => x[0])) + "] ยังไม่มี Vertex ใดถูกเยี่ยม", "T"));
+      X.concept = ["Depth-First Search", "เดินลึกไปตามเส้นหนึ่งจนสุดทาง แล้วย้อนกลับ (Backtracking) ไปลองทางอื่น"]; break;
+    case "dfs:visit": {
+      K("decision", "เลือก"); X.what = "เยี่ยม Vertex " + f.node + (f.parent !== null ? " (มาจาก Vertex " + f.parent + " ผ่าน Weight " + f.tree_edge[2] + ")" : " (Vertex เริ่มต้น)");
+      const top = ps && ps.stack[ps.stack.length - 1];
+      X.why.push(L("Vertex " + f.node + " อยู่บนสุดของ Stack จึงถูกดึงออกมาก่อน (เข้าหลังออกก่อน)", top && top[0] === f.node ? "D" : "C"));
+      X.why.push(L("ยังไม่เคยเยี่ยม Vertex " + f.node + " (ไม่อยู่ในรายการ visited ก่อนหน้า)", "D"));
+      let lastV = null; for (let k = i - 1; k >= 0; k--) if (tr.steps[k].type === "visit") { lastV = tr.steps[k]; break; }
+      let backtrack = false;
+      if (lastV && f.parent !== lastV.focus.node) { backtrack = true; X.why.push(L("ย้อนกลับ (Backtracking): รายการที่ใส่ไว้ต่อจาก Vertex " + lastV.focus.node + " หมดแล้ว จึงเหลือรายการเดิมที่มาจาก Vertex " + f.parent, "D")); }
+      else if (f.parent !== null) X.why.push(L("ลงลึกต่อจาก Vertex " + f.parent + " ที่เพิ่งเยี่ยม", "D"));
+      if (f.tree_edge) X.res.push(L("Edge " + fmtE([f.parent, f.node, f.tree_edge[2]]) + " เป็น Tree edge ของต้นไม้ DFS", "T"));
+      X.res.push(L(f.pushed.length ? "ใส่ " + vs(f.pushed) + " ลง Stack (เพื่อนบ้านที่ยังไม่เคยเยี่ยม) ตัวบนสุดคือ Vertex " + st.stack[st.stack.length - 1][0] + " จึงถูกดึงออกถัดไป" : "ไม่มี Vertex ใหม่ให้ใส่ Stack" + (st.stack.length ? " ถัดไปดึง Vertex " + st.stack[st.stack.length - 1][0] + " ซึ่งอยู่บนสุด" : " Stack ว่าง จึงใกล้จบ"), "T"));
+      X.res.push(L("เยี่ยมแล้ว " + st.visited.length + " จาก " + n + " Vertex", "T"));
+      const k = degOf(tr, f.node) - f.pushed.length - (f.parent !== null ? 1 : 0);
+      if (k > 0) X.gap.push("Vertex " + f.node + " มีเพื่อนบ้านอีก " + k + " ตัวที่ไม่ถูกใส่ Stack แต่ trace ไม่ระบุว่าเป็นตัวไหนและเพราะอะไร (เสนอเพิ่ม field ignored_neighbors)");
+      X.concept = backtrack ? ["Backtracking", "เมื่อทางตันหรือไม่มี Vertex ใหม่ ให้ถอยกลับไปลองทางที่ค้างอยู่ใน Stack"] : ["Depth-First", "ไปให้ลึกที่สุดก่อนเสมอ เพราะ Vertex ที่ใส่ทีหลังอยู่บนสุดของ Stack"]; break;
+    }
+    case "dfs:skip":
+      K("reject", "ข้าม"); X.what = "ข้าม Vertex " + f.node + " ที่ดึงออกจาก Stack";
+      X.why.push(L("Vertex " + f.node + " เคยถูกเยี่ยมแล้ว (อยู่ในรายการ visited)", "T", "focus.reason = " + f.reason));
+      X.why.push(L("ถ้าเยี่ยมซ้ำ กราฟที่มีวงจรจะวนไม่รู้จบ จึงต้องจำว่าเคยเยี่ยมแล้ว", "C"));
+      X.res.push(L("รายการนี้ถูกทิ้ง ไม่มี Vertex ใหม่ถูกเยี่ยม (เยี่ยมแล้ว " + st.visited.length + " Vertex เท่าเดิม)", "D"));
+      X.concept = ["สถานะ visited", "ทำเครื่องหมาย Vertex ที่เยี่ยมแล้ว เพื่อไม่ให้ทำซ้ำเมื่อมีวงจร"]; break;
+    /* ---------------- BFS ---------------- */
+    case "bfs:init":
+      K("start", "เริ่มต้น"); X.what = "เริ่ม BFS ที่ Vertex " + p.start + " โดยใส่ลงใน Queue";
+      X.why.push(L("BFS ใช้ Queue (เข้าก่อนออกก่อน) เพื่อสำรวจทีละระดับ จึงต้องมี Vertex ตั้งต้นในคิว", "C"));
+      X.res.push(L("Queue = [" + vs(st.queue) + "] และ Vertex " + p.start + " ถูกทำเครื่องหมายว่าพบแล้ว", "T"));
+      X.concept = ["Breadth-First Search", "สำรวจทีละระดับ: ระยะ 0 แล้ว 1 แล้ว 2 ... นับจำนวน Edge จากต้นทาง"]; break;
+    case "bfs:dequeue": {
+      K("decision", "เลือก"); X.what = "นำ Vertex " + f.node + " ออกจากหัว Queue เพื่อสำรวจเพื่อนบ้าน";
+      const lv = levelOf(ps.tree_edges, p.start, f.node);
+      X.why.push(L("Vertex " + f.node + " อยู่หัว Queue (เข้าคิวก่อนจึงออกก่อน)", ps.queue[0] === f.node ? "D" : "C"));
+      if (lv !== null) X.why.push(L("Vertex " + f.node + " อยู่ระดับ (Level) " + lv + " จากต้นทาง และ Vertex ระดับ " + lv + " ที่อยู่ในคิวจะถูกสำรวจก่อนระดับ " + (lv + 1), "D"));
+      X.res.push(L("Queue เหลือ [" + vs(st.queue) + "]", "T"));
+      let dc = 0; for (let k = i + 1; k < tr.steps.length && tr.steps[k].type === "discover"; k++) dc++;
+      X.res.push(L(dc ? "พบ Vertex ใหม่จาก Vertex นี้ " + dc + " ตัว (ดูขั้นถัดไป)" : "Vertex นี้ไม่พบ Vertex ใหม่", "D"));
+      const k2 = degOf(tr, f.node) - dc - (f.node !== p.start ? 1 : 0);
+      if (k2 > 0) X.gap.push("Vertex " + f.node + " มีเพื่อนบ้านอีก " + k2 + " ตัวที่ไม่ถูกใส่คิว แต่ trace ไม่ระบุว่าเป็นตัวไหนและเพราะอะไร (เสนอเพิ่ม field ignored)");
+      X.concept = ["Queue (FIFO)", "ใครเข้าคิวก่อนถูกสำรวจก่อน จึงได้ผลเป็นลำดับตามระดับ (Level-order)"]; break;
+    }
+    case "bfs:discover": {
+      K("update", "ปรับสถานะ"); X.what = "พบ Vertex " + f.node + " ผ่าน Edge " + fmtE([f.from, f.node, f.w]) + " แล้วใส่ท้าย Queue";
+      X.why.push(L("Vertex " + f.node + " ยังไม่เคยถูกพบ (ไม่อยู่ใน visited ก่อนหน้า)", ps.visited.includes(f.node) ? "C" : "D"));
+      X.why.push(L("พบครั้งแรกจาก Vertex " + f.from + " จึงบันทึก " + f.from + "–" + f.node + " เป็น Tree edge", "T"));
+      const lv = levelOf(st.tree_edges, p.start, f.node);
+      X.res.push(L("Queue = [" + vs(st.queue) + "]", "T"));
+      if (lv !== null) X.res.push(L("Vertex " + f.node + " อยู่ระดับ " + lv, "D"));
+      X.concept = null; break;
+    }
+    /* ---------------- Dijkstra ---------------- */
+    case "dijkstra:init":
+      K("start", "เริ่มต้น"); X.what = "ตั้งระยะทางไป Vertex " + p.start + " เป็น 0 ส่วนที่เหลือเป็น ∞ (ยังไปไม่ถึง)";
+      X.why.push(L("ต้นทางอยู่ห่างตัวเอง 0 ส่วน Vertex อื่นยังไม่รู้เส้นทาง จึงเริ่มด้วย ∞", "C"));
+      X.res.push(L("Priority Queue = [(0, " + p.start + ")]", "T"));
+      X.concept = ["Dijkstra", "ยืนยันระยะทางทีละ Vertex จากน้อยไปมาก โดย Weight ต้องไม่ติดลบ"]; break;
+    case "dijkstra:settle": {
+      K("decision", "เลือก"); X.what = "ยืนยันระยะทางของ Vertex " + f.node + " = " + f.d;
+      const h0 = ps && ps.heap[0];
+      X.why.push(L("(" + f.d + ", " + f.node + ") เป็นรายการที่ค่าน้อยที่สุดใน Priority Queue จึงถูกดึงออกมา", h0 && h0[0] === f.d && h0[1] === f.node ? "D" : "C"));
+      if (ps && ps.heap.length > 1) X.why.push(L("รายการอื่นที่รออยู่มีระยะทาง " + vs(ps.heap.slice(1, 4).map(x => "(" + x[0] + "," + x[1] + ")")) + (ps.heap.length > 4 ? " …" : "") + " ซึ่งไม่น้อยกว่า " + f.d, "D"));
+      if (ps && ps.heap[1] && ps.heap[1][0] === f.d) X.why.push(L("มีรายการระยะทางเท่ากันของ Vertex " + ps.heap[1][1] + " โปรแกรมเทียบคู่ (ระยะทาง, หมายเลข Vertex) จึงเลือกหมายเลขน้อยกว่า", "C"));
+      X.res.push(L("Vertex " + f.node + " เข้ารายการที่ยืนยันแล้ว (ยืนยันแล้ว " + st.settled.length + " Vertex)", "T"));
+      X.res.push(L("เส้นทางที่ดีที่สุดไป Vertex " + f.node + " ตามตัวก่อนหน้า (predecessor): " + pathTo(st.parent, f.node).join(" → "), "D"));
+      X.concept = ["Greedy", "เมื่อ Weight ไม่ติดลบ ค่าที่น้อยที่สุดในคิวไม่มีทางถูกทางอื่นทำให้ดีกว่านี้ได้ จึงยืนยันได้ทันที"]; break;
+    }
+    case "dijkstra:relax": {
+      K("calc", "คำนวณ"); const oldS = f.old === null ? "∞" : f.old;
+      X.what = "Relax Edge " + f.from + " → " + f.to + " (Weight " + f.w + "): ลองไป Vertex " + f.to + " ผ่าน Vertex " + f.from;
+      X.why.push(L("Vertex " + f.from + " เพิ่งถูกยืนยันระยะทางแล้ว จึงใช้เป็นทางผ่านเพื่อดูว่าเพื่อนบ้านไปถึงได้ถูกลงหรือไม่", "C"));
+      if (st.settled.includes(f.to)) X.why.push(L("Vertex " + f.to + " ถูกยืนยันแล้ว ระยะทางของมันจะไม่ถูกแก้อีก", "D"));
+      X.calc.push(L("ระยะทางไป Vertex " + f.from + " + Weight(" + f.from + "," + f.to + ") = " + st.dist[f.from] + " + " + f.w + " = " + f.candidate, "T", "state.dist[from], focus.w, focus.candidate"));
+      X.calc.push(L("ค่าเดิมของ Vertex " + f.to + " = " + oldS, "T", "focus.old"));
+      X.calc.push(L("เทียบ: " + f.candidate + (f.improved ? " < " : " ≥ ") + oldS + " → " + (f.improved ? "ค่าใหม่ดีกว่า จึงปรับ" : "ค่าใหม่ไม่ดีกว่า จึงคงเดิม"), "T", "focus.improved = " + f.improved));
+      if (f.improved) {
+        X.res.push(L("ระยะทางของ Vertex " + f.to + " เปลี่ยนจาก " + oldS + " เป็น " + st.dist[f.to], "T"));
+        X.res.push(L("ตัวก่อนหน้า (predecessor) ของ Vertex " + f.to + ": " + (ps.parent[f.to] === null ? "ไม่มี" : ps.parent[f.to]) + " → " + f.from, "D"));
+        X.res.push(L("ใส่ (" + f.candidate + ", " + f.to + ") ลง Priority Queue", "D"));
+      } else X.res.push(L("ระยะทางของ Vertex " + f.to + " คงเดิม = " + oldS + " ตัวก่อนหน้าไม่เปลี่ยน", "T"));
+      X.concept = ["Edge Relaxation", "ถ้าไปผ่าน u แล้วได้ระยะทางสั้นกว่าที่รู้อยู่ ให้อัปเดตค่าและจำว่ามาจาก u"]; break;
+    }
+    case "dijkstra:skip_stale":
+      K("reject", "ข้าม"); X.what = "ข้ามรายการเก่า (" + f.d + ", " + f.node + ") ใน Priority Queue";
+      X.why.push(L("ระยะทางที่ดีที่สุดที่รู้ของ Vertex " + f.node + " ตอนนี้คือ " + st.dist[f.node] + " ซึ่งน้อยกว่า " + f.d, "T"));
+      X.why.push(L("รายการนี้ค้างมาจากตอนที่ยังไม่เจอค่าที่ดีกว่า โปรแกรมไม่ลบทันที แต่ข้ามเมื่อถูกดึงออก (Lazy deletion)", "C"));
+      X.res.push(L("ไม่มี Vertex ถูกยืนยันเพิ่ม และไม่มี dist เปลี่ยน", "D"));
+      X.concept = ["Lazy deletion", "ปล่อยรายการเก่าค้างในคิว แล้วข้ามตอนดึงออก แทนการลบกลางคิว"]; break;
+    case "dijkstra:stop": {
+      K("stop", "หยุด"); X.what = "หยุดค้นหา: ยืนยันปลายทาง Vertex " + f.node + " แล้ว";
+      X.why.push(L("ระยะทางของปลายทางถูกยืนยันแล้ว", "T", "focus.reason = " + f.reason));
+      X.why.push(L("ค่าที่ยืนยันแล้วไม่เปลี่ยนอีก จึงไม่ต้องสำรวจ Vertex ที่เหลือ", "C"));
+      const nr = st.dist.map((d, v) => d === null ? v : -1).filter(v => v >= 0);
+      if (nr.length) X.res.push(L("Vertex " + vs(nr) + " ยังเป็น ∞ แปลว่า \"ยังไปไม่ถึง\" ไม่ใช่ \"ไปไม่ถึงเลย\" เพราะ trace หยุดก่อนสำรวจครบ", "D"));
+      break;
+    }
+    /* ---------------- Prim ---------------- */
+    case "prim:init":
+      K("start", "เริ่มต้น"); X.what = "เริ่มสร้างต้นไม้ที่ Vertex " + p.start + " โดยใส่ Edge ที่ติดกับ Vertex นี้ลง Priority Queue";
+      X.why.push(L("Prim ขยายต้นไม้ทีละ Edge จาก Vertex เดียว ตัวเลือกคือ Edge ที่ออกจากต้นไม้ปัจจุบัน", "C"));
+      X.res.push(L("Priority Queue (Weight: u–v) = [" + vs(st.heap.map(x => x[0] + ":" + x[1] + "–" + x[2])) + "]", "T"));
+      X.concept = ["Prim", "โตจากจุดเดียว: เลือก Edge เบาที่สุดที่เชื่อมต้นไม้กับ Vertex ใหม่"]; break;
+    case "prim:add": {
+      const [u, v, w] = f.edge; K("decision", "เลือก"); X.what = "เพิ่ม Edge " + fmtE(f.edge) + " เข้าต้นไม้ ได้ Vertex ใหม่ " + v;
+      const h0 = ps && ps.heap[0];
+      X.why.push(L("เป็น Edge ที่ Weight น้อยที่สุดใน Priority Queue (" + w + ")", h0 && h0[0] === w && h0[1] === u && h0[2] === v ? "D" : "C"));
+      X.why.push(L("Vertex " + u + " อยู่ในต้นไม้แล้ว ส่วน Vertex " + v + " ยังไม่อยู่ จึงเชื่อมแล้วไม่เกิดวงจร", ps && ps.in_tree.includes(u) && !ps.in_tree.includes(v) ? "D" : "C"));
+      if (ps && ps.heap.length > 1) X.why.push(L("Edge อื่นที่รออยู่มี Weight " + vs(ps.heap.slice(1, 4).map(x => x[0] + " (" + x[1] + "–" + x[2] + ")")) + (ps.heap.length > 4 ? " …" : "") + " ซึ่งไม่น้อยกว่า " + w, "D"));
+      if (ps && ps.heap[1] && ps.heap[1][0] === w) X.why.push(L("มี Edge Weight เท่ากัน โปรแกรมเทียบ (Weight, u, v) จึงเลือกชุดที่เล็กกว่า", "C"));
+      X.calc.push(L("น้ำหนักรวม " + ps.total + " + " + w + " = " + st.total, "T", "state.total ก่อน/หลัง, focus.edge"));
+      X.res.push(L("ต้นไม้มี " + st.in_tree.length + " Vertex และ " + st.mst.length + " Edge น้ำหนักรวม " + st.total, "T"));
+      const fresh = st.heap.filter(x => x[1] === v && !ps.heap.some(y => y[0] === x[0] && y[1] === x[1] && y[2] === x[2]));
+      X.res.push(L(fresh.length ? "Edge จาก Vertex " + v + " ไป Vertex นอกต้นไม้ถูกใส่ในคิว: " + vs(fresh.map(x => x[0] + " (" + x[1] + "–" + x[2] + ")")) : "ไม่มี Edge ใหม่จาก Vertex " + v + " ไปยัง Vertex นอกต้นไม้", "D"));
+      X.gap.push("trace ไม่ระบุตรง ๆ ว่า Edge ใดถูกใส่คิวเพิ่ม หน้านี้เทียบคิวก่อน/หลังเอง (เสนอเพิ่ม field pushed ใน event add)");
+      X.concept = ["Greedy MST", "Edge เบาที่สุดที่ข้ามระหว่าง \"ในต้นไม้\" กับ \"นอกต้นไม้\" เลือกได้อย่างปลอดภัยเสมอ"]; break;
+    }
+    case "prim:skip": {
+      const [u, v, w] = f.edge; K("reject", "ข้าม"); X.what = "ข้าม Edge " + fmtE(f.edge);
+      X.why.push(L("ปลายทั้งสองของ Edge นี้อยู่ในต้นไม้แล้ว", "T", "focus.reason = " + f.reason));
+      X.why.push(L("ถ้าเพิ่ม Edge นี้จะเกิดวงจร จึงไม่เลือก", "C"));
+      X.res.push(L("ต้นไม้ไม่เปลี่ยน (" + st.mst.length + " Edge น้ำหนักรวม " + st.total + ")", "D")); break;
+    }
+    /* ---------------- Kruskal ---------------- */
+    case "kruskal:init":
+      K("start", "เริ่มต้น"); X.what = "เรียง Edge ทั้งหมดตาม Weight จากน้อยไปมาก แล้วพิจารณาทีละเส้น";
+      X.why.push(L("Kruskal เลือก Edge ที่ถูกที่สุดก่อนเสมอ ถ้าไม่ทำให้เกิดวงจร (Greedy)", "C"));
+      X.why.push(L("Weight เท่ากันเรียงตามหมายเลข Vertex (กฎใน src/algorithms.py)", "C"));
+      X.res.push(L(st.edges.length + " Edge เรียงแล้ว และแต่ละ Vertex เป็นกลุ่มของตัวเอง " + st.components.length + " กลุ่ม", "T"));
+      X.concept = ["Kruskal", "เริ่มจากป่าที่ทุก Vertex แยกกัน แล้วค่อยเชื่อมกลุ่มด้วย Edge ที่ถูกที่สุด"]; break;
+    case "kruskal:accept": {
+      const [u, v, w] = f.edge; K("decision", "เลือก"); X.what = "รับ Edge " + fmtE(f.edge) + " เชื่อมสองกลุ่มเข้าด้วยกัน";
+      X.why.push(L("เป็น Edge ลำดับที่ " + (f.index + 1) + " ในรายการที่เรียงแล้ว (ตรวจตามลำดับ Weight)", "T"));
+      X.why.push(L("Vertex " + u + " อยู่กลุ่ม {" + vs(grp(ps.components, u)) + "} และ Vertex " + v + " อยู่กลุ่ม {" + vs(grp(ps.components, v)) + "} คนละกลุ่ม จึงเชื่อมแล้วไม่เกิดวงจร", "D"));
+      X.calc.push(L("น้ำหนักรวม " + ps.total + " + " + w + " = " + st.total, "T"));
+      X.res.push(L("สองกลุ่มรวมเป็น {" + vs(grp(st.components, u)) + "}", "T"));
+      X.res.push(L("รับแล้ว " + st.mst.length + " Edge (ต้นไม้ครอบคลุม " + n + " Vertex ต้องมี " + (n - 1) + " Edge)", "T"));
+      X.concept = ["Union-Find", "ตรวจว่าสองปลายอยู่กลุ่มเดียวกันไหม ถ้าไม่ ก็รวมสองกลุ่มเข้าด้วยกัน"]; break;
+    }
+    case "kruskal:reject": {
+      const [u, v, w] = f.edge; K("reject", "ปฏิเสธ"); X.what = "ปฏิเสธ Edge " + fmtE(f.edge) + " เพราะจะเกิดวงจร";
+      X.why.push(L("Vertex " + u + " และ " + v + " อยู่กลุ่มเดียวกันอยู่แล้ว", "T", "focus.reason = " + f.reason));
+      X.why.push(L("กลุ่มนั้นคือ {" + vs(grp(st.components, u)) + "} ถ้าเพิ่ม Edge นี้ จะมีสองทางเชื่อม " + u + " กับ " + v, "D"));
+      X.res.push(L("กลุ่มและน้ำหนักรวมไม่เปลี่ยน (" + st.total + ")", "D"));
+      X.concept = ["Cycle Detection", "Edge ที่เชื่อมสองจุดในกลุ่มเดียวกันทำให้เกิดวงจร จึงไม่ใช่ส่วนของต้นไม้"]; break;
+    }
+  }
+  if (ev.type === "done") {
+    X.done = true; K("end", "สิ้นสุด"); const r = ev.result;
+    if (a === "dfs" || a === "bfs") {
+      X.what = "เสร็จสิ้น: เยี่ยม " + r.order.length + " จาก " + n + " Vertex";
+      X.why.push(L(a === "dfs" ? "Stack ว่างแล้ว ไม่มีรายการให้ดึงออกมาอีก" : "Queue ว่างแล้ว ไม่มี Vertex ให้สำรวจอีก", "D"));
+      X.res.push(L("ลำดับการเยี่ยม: " + r.order.join(", "), "T")); X.res.push(L("Tree edge " + r.tree_edges.length + " เส้น: " + vs(r.tree_edges.map(fmtE)), "T"));
+      const miss = []; for (let v = 0; v < n; v++) if (!r.order.includes(v)) miss.push(v);
+      X.res.push(L(miss.length ? "Vertex " + vs(miss) + " ไม่ถูกเยี่ยม เพราะอยู่คนละส่วนของกราฟกับ Vertex " + p.start + " (ไม่มี Edge เชื่อมถึง)" : "เยี่ยมครบทุก Vertex", miss.length ? "D" : "T"));
+      if (a === "bfs") { const lv = {}; r.order.forEach(v => { const d = levelOf(r.tree_edges, p.start, v); (lv[d] = lv[d] || []).push(v); }); X.res.push(L("แยกตามระดับ: " + Object.keys(lv).map(k => "ระดับ " + k + " = {" + vs(lv[k]) + "}").join(" ; "), "D")); }
+    } else if (a === "dijkstra") {
+      const nr = st.dist.map((d, v) => d === null ? v : -1).filter(v => v >= 0), exh = !tr.steps.some(s => s.type === "stop");
+      if (r.path.length) { X.what = "พบ Shortest Path ไป Vertex " + p.end + " น้ำหนักรวม " + r.total; X.res.push(L("เส้นทาง: " + r.path.join(" → ") + " น้ำหนักรวม " + r.total, "T")); X.why.push(L("ปลายทางถูกยืนยันแล้ว จึงอ่านเส้นทางย้อนตามตัวก่อนหน้า (predecessor) จากปลายทางถึงต้นทาง", "D")); if (nr.length) X.res.push(L("Vertex " + vs(nr) + " ยังไปไม่ถึง (การค้นหาหยุดที่ปลายทางก่อนสำรวจครบ)", "D")); }
+      else { X.what = "ไม่พบเส้นทางไป Vertex " + p.end; X.why.push(L("Priority Queue ว่างแล้ว โดยไม่เคยยืนยัน Vertex " + p.end, "D")); X.res.push(L(exh ? "Vertex " + vs(nr) + " ไปไม่ถึงเลยเมื่อเริ่มจาก Vertex " + p.start + " (trace ไม่มีการหยุดก่อนเวลา จึงยืนยันได้)" : "ไม่พบเส้นทาง", "D")); }
+    } else if (a === "prim") {
+      if (r.complete) { X.what = "ได้ Minimum Spanning Tree (MST) น้ำหนักรวม " + r.total; X.why.push(L("ต้นไม้ครอบคลุมครบ " + n + " Vertex", "T", "result.complete, result.stopped = " + r.stopped)); X.res.push(L("MST มี " + r.mst.length + " Edge: " + vs(r.mst.map(fmtE)), "T")); }
+      else { X.what = "ได้ต้นไม้ที่ครอบคลุมเฉพาะส่วนของ Vertex " + p.start + " น้ำหนักรวม " + r.total; X.why.push(L("Priority Queue ว่างแล้ว ไม่มี Edge ไปยัง Vertex นอกต้นไม้อีก", "T", "result.stopped = " + r.stopped)); X.res.push(L("Prim เริ่มที่ Vertex " + p.start + " จึงได้เฉพาะส่วนที่เชื่อมถึง: {" + vs(r.reached) + "}", "T")); X.res.push(L("Vertex " + vs(r.unreached) + " อยู่คนละส่วนของกราฟ จึงไม่อยู่ในต้นไม้ นี่ไม่ใช่ MST ของทั้งกราฟ", "T")); }
+    } else {
+      const unex = r.unexamined.length;
+      if (r.is_forest) { X.what = "ได้ Minimum Spanning Forest (MSF) " + r.components + " ส่วน น้ำหนักรวม " + r.total; X.why.push(L("ตรวจครบทุก Edge แล้ว แต่ Vertex ยังแยกเป็น " + r.components + " กลุ่ม เพราะกราฟไม่เชื่อมต่อ", "T")); X.res.push(L("Kruskal ครอบคลุมทุกส่วนของกราฟ เป็นป่า (Forest) ไม่ใช่ MST ของทั้งกราฟ", "T")); X.res.push(L("กลุ่มสุดท้าย: " + vs(st.components.map(c => "{" + vs(c) + "}")), "T")); }
+      else { X.what = "ได้ Minimum Spanning Tree (MST) น้ำหนักรวม " + r.total; X.why.push(L("รับครบ " + r.mst.length + " Edge = " + n + " − 1 ทุก Vertex อยู่กลุ่มเดียวกันแล้ว", "D")); X.res.push(L("MST: " + vs(r.mst.map(fmtE)), "T")); }
+      if (unex) X.res.push(L("หยุดตรวจก่อนหมด: เหลือ " + unex + " Edge ที่ไม่ได้ตรวจ เพราะรับครบแล้วไม่มี Edge ใดเพิ่มได้อีก", "D"));
+    }
+  }
+  return X;
+}
+const kindChip = X => '<span class="kchip k-' + X.kind + '">' + X.label + "</span>";
+const evSpan = (e, s) => '<span class="evt e-' + e + '">' + ETAG[e] + (s ? ": " + esc(s) : "") + "</span>";
+const exLines = ls => "<ul class=\"exl\">" + ls.map(x => "<li>" + esc(x.t) + evSpan(x.e, x.s) + "</li>").join("") + "</ul>";
+const kindLabelText = X => X.label;
+
+/* ===== FoodRoute additions: delivery skin helpers (read-only views over real trace data) ===== */
+const GLOSS = {
+  dfs: ["DFS", "ลงลึกสุดทางแล้วย้อนกลับ"],
+  bfs: ["BFS", "สำรวจทีละระดับจากจุดเริ่ม"],
+  dijkstra: ["Dijkstra", "เส้นทางที่ Weight รวมน้อยสุด"],
+  prim: ["Prim", "ต้นไม้ Weight รวมต่ำสุดจากจุดเริ่ม"],
+  kruskal: ["Kruskal", "เลือก Edge เบาสุดที่ไม่เกิดวงจร"]
+};
+const ic = id => '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>';
+const stopChips = (vs, first, last) => '<ul class="stops">' + vs.map((v, k) => (k ? '<li class="arrow" aria-hidden="true">→</li>' : "") + '<li class="stop' + (k === 0 && first ? " first" : "") + (k === vs.length - 1 && last ? " last" : "") + '">' + ic(k === 0 && first ? "i-restaurant" : k === vs.length - 1 && last ? "i-home" : "i-pin") + v + "</li>").join("") + "</ul>";
+function ticketHTML(tr, ev) {
+  if (ev.type !== "done") return "";
+  const r = ev.result, p = tr.params, a = tr.algo; let h = '<div class="ticket" role="group" aria-label="สรุปผลการวางเส้นทาง">';
+  if (a === "dijkstra") {
+    if (r.path.length) h += "<h2>" + ic("i-scooter") + "เส้นทางที่สั้นที่สุด (Shortest Path)</h2>" + stopChips(r.path, true, true) + '<p>น้ำหนักรวม <span class="tot">' + r.total + "</span> คือผลรวม Weight ของ Edge ตามเส้นทาง</p>";
+    else h += "<h2>" + ic("i-box") + "ไม่มีเส้นทางไปถึง</h2><p>Vertex " + p.end + " ไปไม่ถึงเลยเมื่อเริ่มจาก Vertex " + p.start + " (Priority Queue ว่างโดยไม่เคยยืนยันปลายทาง)</p>";
+  } else if (a === "prim") {
+    h += "<h2>" + ic("i-box") + (r.complete ? "ต้นไม้ที่เชื่อมทุก Vertex (MST)" : "ต้นไม้เฉพาะส่วนของ Vertex " + p.start) + "</h2>" + '<p><span class="tot">' + r.mst.length + "</span> Edge น้ำหนักรวม <span class=\"tot\">" + r.total + "</span></p>" + (r.complete ? "" : "<p>Vertex " + r.unreached.join(", ") + " อยู่คนละส่วนของกราฟ จึงไม่อยู่ในต้นไม้ นี่ไม่ใช่ MST ของทั้งกราฟ</p>");
+  } else if (a === "kruskal") {
+    h += "<h2>" + ic("i-box") + (r.is_forest ? "ป่าที่ครอบคลุมทุกส่วน (MSF)" : "ต้นไม้ที่เชื่อมทุก Vertex (MST)") + "</h2>" + '<p><span class="tot">' + r.mst.length + "</span> Edge น้ำหนักรวม <span class=\"tot\">" + r.total + "</span>" + (r.is_forest ? " ใน " + r.components + " ส่วนที่ไม่ติดกัน ไม่ใช่ MST ของทั้งกราฟ" : "") + "</p>";
+  } else {
+    h += "<h2>" + ic("i-pin") + (a === "dfs" ? "ลำดับการเยี่ยม (DFS)" : "ลำดับการเยี่ยม (BFS)") + "</h2>" + stopChips(r.order, true, false) + "<p>เยี่ยม " + r.order.length + " จาก " + tr.n + " Vertex</p>";
+  }
+  return h + "</div>";
+}
+function updateRail() {
+  const tr = S.trace, sc = $("scrub"), g = GLOSS[S.algo];
+  $("tabgloss").innerHTML = "<b>" + g[0] + "</b> " + esc(g[1]);
+  if (!tr) { sc.min = 1; sc.max = 1; sc.value = 1; sc.disabled = true; $("frail").style.setProperty("--p", 0); return; }
+  const last = tr.steps.length - 1; sc.disabled = false; sc.min = 1; sc.max = tr.steps.length; sc.value = S.step + 1;
+  sc.setAttribute("aria-valuetext", "ขั้นที่ " + (S.step + 1) + " จาก " + tr.steps.length);
+  $("frail").style.setProperty("--p", last ? S.step / last : 0);
+}
+
+/* ===== compact Inspector and RouteBite Courier (an algorithm cursor driven only by the current trace event) ===== */
+const SEC_KEYS = ["why", "res", "calc", "concept", "gap"];
+const allOpenNow = () => SEC_KEYS.every(k => EX.open[k]);
+const chev = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function secBtn(key, label, sub, count) {
+  const o = !!EX.open[key];
+  return '<button type="button" class="exbtn" data-sec="' + key + '" aria-expanded="' + o + '" aria-controls="exs-' + key + '">' + chev + '<span class="exbl">' + label + (count ? ' <span class="exn">' + count + "</span>" : "") + "</span>" + (sub && !o ? '<span class="exsub">' + esc(sub) + "</span>" : "") + "</button>";
+}
+const secBody = (key, html) => '<div class="exbody" id="exs-' + key + '"' + (EX.open[key] ? "" : " hidden") + ">" + html + "</div>";
+function explainHTML(tr, i) {
+  const X = explain(tr, i), resLimit = X.done ? 4 : 2; let h = '<p class="caption">' + kindChip(X) + nb(esc(X.what)) + "</p>";
+  h += '<div class="expl compact' + (EX.evidence ? " showev" : "") + '">';
+  h += '<div class="extools" role="group" aria-label="ตัวเลือกการแสดงคำอธิบาย"><button type="button" data-ex="all" aria-label="ขยายรายละเอียดทั้งหมด" aria-pressed="' + allOpenNow() + '">ขยายทั้งหมด</button><button type="button" data-ex="evidence" aria-label="แสดงที่มาของข้อมูล" aria-pressed="' + EX.evidence + '">แสดงที่มา</button></div>';
+  if (X.why.length) {
+    h += "<h2>ทำไม</h2>" + exLines(X.why.slice(0, 1));
+    if (X.why.length > 1) h += secBtn("why", "เหตุผลเพิ่มเติม", null, X.why.length - 1) + secBody("why", exLines(X.why.slice(1)));
+  }
+  if (X.calc.length) h += secBtn("calc", "วิธีคิด (Calculation)", X.calc[X.calc.length - 1].t) + secBody("calc", '<div class="calcbox">' + exLines(X.calc) + "</div>");
+  if (X.res.length) {
+    h += "<h2>ผลที่ตามมา</h2>" + exLines(X.res.slice(0, resLimit));
+    if (X.res.length > resLimit) h += secBtn("res", "ผลที่ตามมาเพิ่มเติม", null, X.res.length - resLimit) + secBody("res", exLines(X.res.slice(resLimit)));
+  }
+  if (X.concept) h += secBtn("concept", "แนวคิดสำคัญ: " + esc(X.concept[0]), null) + secBody("concept", '<p class="concept">' + esc(X.concept[1]) + evSpan("C") + "</p>");
+  if (X.gap.length) h += secBtn("gap", "ข้อมูลที่ trace ยังไม่มี", null, X.gap.length) + secBody("gap", '<div class="gapbox" role="note">' + X.gap.map(g => "<p>" + esc(g) + evSpan("P") + "</p>").join("") + "</div>");
+  h += "</div>";
+  return { html: h, live: kindLabelText(X) + ": " + X.what + (X.why[0] ? ". " + X.why[0].t : "") };
+}
+
+/* ---- RouteBite Courier: an algorithm cursor derived ONLY from the current trace event (no invented journey) ---- */
+/* courier-core:start (pure: trace event -> cursor; no DOM) */
+function cursorOf(tr, i) {
+  const ev = tr.steps[i], f = ev.focus, a = tr.algo, p = tr.params, k = a + ":" + ev.type;
+  const V = (v, text, tone) => ({ kind: "vertex", v, text, tone: tone || "" }), E = (e, text, tone) => ({ kind: "edge", e: [e[0], e[1]], text, tone: tone || "" }), N = text => ({ kind: "none", text, tone: "" });
+  switch (k) {
+    case "dfs:init": case "bfs:init": case "dijkstra:init": case "prim:init": return V(p.start, "จุดเริ่มต้น");
+    case "dfs:visit": return V(f.node, "กำลังเยี่ยม");
+    case "dfs:skip": return V(f.node, "ดึงออกแล้วข้าม (เคยเยี่ยมแล้ว)", "bad");
+    case "bfs:dequeue": return V(f.node, "นำออกจาก Queue เพื่อสำรวจ");
+    case "bfs:discover": return V(f.from, "กำลังสำรวจ (พบ Vertex " + f.node + ")");
+    case "dijkstra:settle": return V(f.node, "ยืนยันระยะทาง");
+    case "dijkstra:skip_stale": return V(f.node, "ข้ามรายการเก่า", "bad");
+    case "dijkstra:relax": return V(f.from, "กำลัง Relax Edge " + f.from + "→" + f.to);
+    case "dijkstra:stop": return V(f.node, "หยุดที่ปลายทาง");
+    case "prim:add": return E(f.edge, "รับเข้าต้นไม้", "ok");
+    case "prim:skip": return E(f.edge, "ข้าม (ปลายทั้งสองอยู่ในต้นไม้แล้ว)", "bad");
+    case "kruskal:accept": return E(f.edge, "รับ (ไม่เกิดวงจร)", "ok");
+    case "kruskal:reject": return E(f.edge, "ปฏิเสธ (เกิดวงจร)", "bad");
+    case "kruskal:init": return N("ยังไม่มี Edge ที่กำลังพิจารณา");
+  }
+  return N(ev.type === "done" ? "สิ้นสุดแล้ว ไม่มีตำแหน่งบนกราฟ" : "ไม่มีตำแหน่งบนกราฟในขั้นนี้");
+}
+/* courier-core:end */
+const courierText = c => c.kind === "vertex" ? "Vertex " + c.v + " · " + c.text : c.kind === "edge" ? "Edge " + c.e[0] + "–" + c.e[1] + " · " + c.text : c.text;
+/* ---- Weight capsules: lit edges (route / active / accepted / rejected) get their capsule moved off the stroke, with a short leader ---- */
+const LIT_STATES = ["result", "active", "tree", "rejected"];
+function placeLabels(R, view) {
+  const g = R.g, E = R.E, n = g.pos.length, boxes = new Map(), pos = new Map();
+  const wd = e => String(e.w).length * 13.4 + 14, boxAt = (e, p) => ({ x0: p.x - wd(e) / 2, x1: p.x + wd(e) / 2, y0: p.y - 16, y1: p.y + 16 });
+  const st = e => view.Ed.get(e.u + "-" + e.v) || "none", isLit = e => LIT_STATES.includes(st(e));
+  E.forEach(e => { pos.set(e.idx, { x: e.label.x, y: e.label.y, moved: false, st: st(e) }); boxes.set(e.idx, boxAt(e, e.label)); });
+  const lit = E.filter(isLit), litPts = lit.flatMap(e => e.pts);
+  const unlitPts = E.filter(o => !isLit(o)).flatMap(o => o.pts); // built once: it does not change while capsules are being placed
+  const countIn = (box, pts, pad) => { let c = 0; for (const q of pts) if (q.x > box.x0 - pad && q.x < box.x1 + pad && q.y > box.y0 - pad && q.y < box.y1 + pad) c++; return c; };
+  const clash = (box, self) => { for (let k = 0; k < n; k++) if (rectHitsCircle(box, g.pos[k], G.R + 6)) return true; for (const [id, bx] of boxes) if (id !== self && rectsOverlap(box, bx, 4)) return true; return box.x0 < 4 || box.x1 > g.w - 4; };
+  for (const e of lit) {
+    let best = null; const L = e.pts.length - 1;
+    for (const dt of [0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]) {
+      const t = Math.min(0.9, Math.max(0.1, (e.label.t || 0.5) + dt)), i = Math.round(t * L), p0 = e.pts[Math.max(0, i - 2)], p1 = e.pts[Math.min(L, i + 2)], tl = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, nx = -(p1.y - p0.y) / tl, ny = (p1.x - p0.x) / tl, a0 = e.pts[i];
+      for (const off of [27, -27, 35, -35, 43, -43]) {
+        const c = { x: a0.x + nx * off, y: a0.y + ny * off }, box = boxAt(e, c);
+        if (clash(box, e.idx) || countIn(box, litPts, 5) > 0) continue;
+        const foreign = countIn(box, unlitPts, 0), sc = foreign * 3 + Math.abs(dt) * 20 + Math.abs(off) * 0.05;
+        if (!best || sc < best.sc) best = { sc, c, box, a: a0 };
+      }
+    }
+    if (best) { pos.set(e.idx, { x: best.c.x, y: best.c.y, moved: true, ax: best.a.x, ay: best.a.y, st: st(e) }); boxes.set(e.idx, best.box); }
+  }
+  window.__lbl = boxes; return { pos, boxes };
+}
+
+/* ---- RouteBite Courier placement: never over a capsule, a vertex, a badge or a lit stroke; tethered to what it marks ---- */
+function placeCourier(tr, R, view) {
+  const svg = document.querySelector("#canvas svg"), cur = cursorOf(tr, S.step), line = $("cline"), g = R.g, E = R.E;
+  window.__courier = cur; window.__courierPos = null;
+  if (line) { line.className = "courierline" + (cur.kind === "none" ? " none" : ""); line.innerHTML = ic("i-scooter") + "<span><b>ตัวชี้ RouteBite:</b> " + esc(courierText(cur)) + "</span>"; }
+  if (!svg || cur.kind === "none") { window.__cprev = null; return; }
+  const boxes = window.__lbl || new Map(), stOf = e => view.Ed.get(e.u + "-" + e.v) || "none", isLit = e => LIT_STATES.includes(stOf(e));
+  const litPts = E.filter(isLit).flatMap(e => e.pts), allPts = E.flatMap(e => e.pts), cb = (x, y) => ({ x0: x - 28, x1: x + 28, y0: y - 21, y1: y + 21 });
+  const countIn = (box, pts) => { let c = 0; for (const q of pts) if (q.x > box.x0 - 2 && q.x < box.x1 + 2 && q.y > box.y0 - 2 && q.y < box.y1 + 2) c++; return c; };
+  const score = (x, y, ownPts, vIdx) => { const box = cb(x, y); let s = 0;
+    for (const [, bx] of boxes) if (rectsOverlap(box, bx, 4)) s += 1000;                                   // never cover any Weight capsule
+    for (let k = 0; k < g.pos.length; k++) if (rectHitsCircle(box, g.pos[k], G.R + 4)) s += 800;           // nor any vertex
+    if (algoHasBadge(tr)) { const sv = tr.params.start, p = g.pos[sv]; if (rectHitsCircle(box, { x: p.x + 27, y: p.y - 27 }, 17)) s += 500; if (tr.algo === "dijkstra") { const ev2 = tr.params.end, q = g.pos[ev2]; if (rectHitsCircle(box, { x: q.x + 27, y: q.y + 27 }, 17)) s += 500; } }
+    const tg = R.tags && R.tags[vIdx !== undefined ? vIdx : -1]; if (tg && rectsOverlap(box, tg.box, 0)) s += 300;
+    s += (countIn(box, litPts) - (ownPts ? countIn(box, ownPts) : 0)) * 40 + countIn(box, allPts) * 2;       // lit strokes hurt most, any stroke a little
+    if (box.x0 < 4 || box.x1 > g.w - 4) s += 600;
+    if (box.y0 < g.vy0 - 40 + 4 || box.y1 > g.vy0 + g.vh + 40 - 4) s += 700;            // inside the cropped map frame
+    return s; };
+  let cx, cy, ax, ay, ownPts = null;
+  if (cur.kind === "vertex") {
+    const q = g.pos[cur.v]; ax = q.x; ay = q.y; let best = null;
+    for (const [dx, dy] of [[-62, 50], [62, 50], [-62, -50], [62, -50], [-86, 0], [86, 0], [0, 72], [0, -72]]) { const s = score(q.x + dx, q.y + dy, null, cur.v); if (!best || s < best.s) best = { s, x: q.x + dx, y: q.y + dy }; }
+    cx = best.x; cy = best.y;
+  } else {
+    const e = R.byPair.get(Math.min(cur.e[0], cur.e[1]) + "-" + Math.max(cur.e[0], cur.e[1])); if (!e) { window.__cprev = null; return; } ownPts = e.pts; const L = e.pts.length - 1; let best = null;
+    for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.15, 0.85]) { const i = Math.round(t * L), p0 = e.pts[Math.max(0, i - 2)], p1 = e.pts[Math.min(L, i + 2)], tl = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, nx = -(p1.y - p0.y) / tl, ny = (p1.x - p0.x) / tl, a0 = e.pts[i];
+      for (const off of [0, 44, -44, 56, -56, 68, -68, 80, -80]) { const x = a0.x + nx * off, y = a0.y + ny * off, s = score(x, y, ownPts) + (off ? 15 + Math.abs(off) * 0.1 : 0) + Math.abs(t - 0.5) * 3; if (!best || s < best.s) best = { s, x, y, ax: a0.x, ay: a0.y, off }; } }
+    cx = best.x; cy = best.y; ax = best.ax; ay = best.ay;
+  }
+  const NS = "http://www.w3.org/2000/svg", c = document.createElementNS(NS, "g"), bad = cur.tone === "bad";
+  c.setAttribute("class", "courier" + (cur.tone ? " tone-" + cur.tone : "")); c.setAttribute("data-kind", cur.kind); c.setAttribute("data-x", String(Math.round(cx * 10) / 10)); c.setAttribute("data-y", String(Math.round(cy * 10) / 10)); c.setAttribute("data-ax", String(Math.round(ax * 10) / 10)); c.setAttribute("data-ay", String(Math.round(ay * 10) / 10));
+  if (cur.kind === "vertex") c.setAttribute("data-v", cur.v); else c.setAttribute("data-e", cur.e.join("-"));
+  let tether = ""; const dx = ax - cx, dy = ay - cy, dl = Math.hypot(dx, dy);
+  if (cur.kind === "vertex") { const k = Math.max(0, dl - G.R - 2) / (dl || 1); tether = '<path class="tether" d="M0 0L' + (dx * k).toFixed(1) + " " + (dy * k).toFixed(1) + '"/>'; }
+  else if (dl > 6) tether = '<path class="tether" d="M0 0L' + dx.toFixed(1) + " " + dy.toFixed(1) + '"/><circle class="tdot" cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="5"/>';
+  const xmark = bad ? '<g class="xmark"><circle cx="24" cy="-18" r="11"/><path d="M19.5 -22.5L28.5 -13.5M28.5 -22.5L19.5 -13.5"/></g>' : "";
+  c.innerHTML = "<title>RouteBite Courier (ตัวชี้อัลกอริทึม): " + esc(courierText(cur)) + "</title>" + tether + '<rect x="-28" y="-21" width="56" height="42" rx="13"/><use href="#i-scooter" x="-25" y="-18" width="50" height="36"/>' + xmark;
+  const prev = window.__cprev, move = prev && prev.id === tr.id && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  c.style.transform = move ? "translate(" + prev.x + "px," + prev.y + "px)" : "translate(" + cx + "px," + cy + "px)";
+  svg.appendChild(c);
+  if (move) requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = "translate(" + cx + "px," + cy + "px)"; }));
+  window.__cprev = { id: tr.id, x: cx, y: cy }; window.__courierPos = { x: cx, y: cy };
+}
+const algoHasBadge = tr => tr.algo !== "kruskal";
+/* the playback rail carries a neutral step marker (the map courier is the only scooter); end icons only where the algorithm really has a start / destination */
+const __updateRail0 = updateRail;
+updateRail = function () { __updateRail0(); const a = document.getElementById("capA"), b = document.getElementById("capB"); if (a) a.style.display = S.algo === "kruskal" ? "none" : ""; if (b) b.style.display = S.algo === "dijkstra" ? "" : "none"; };
 
 /* ---------------- render ---------------- */
 let lastUserScroll = 0;
@@ -601,10 +1398,11 @@ function followFocus(tr, view, R) { // when the canvas scrolls (sideways, and up
   let fx = null, fy = null;
   for (let v = 0; v < tr.n; v++) if (view.V[v].tag) { fx = R.g.pos[v].x; fy = R.g.pos[v].y; break; }
   if (fx === null) for (const [k, sv] of view.Ed) if (sv === "active") { const e = R.byPair.get(k), m = e && e.pts[e.pts.length >> 1]; if (m) { fx = m.x; fy = m.y; break; } }
+  if (window.__courierPos) { const cx = window.__courierPos.x, cy = window.__courierPos.y, sc0 = cv.querySelector("svg").getBoundingClientRect().width / R.g.w; if (fx === null || Math.abs(fx - cx) * sc0 > cv.clientWidth - 220) { fx = cx; fy = cy; } else { fx = (fx + cx) / 2; fy = (fy + cy) / 2; } } // the courier always stays in view; the highlighted vertex too when both fit
   if (fx === null) return;
   const svg = cv.querySelector("svg"), sr = svg.getBoundingClientRect(), cr = cv.getBoundingClientRect(), sc = sr.width / R.g.w;
   const x = sr.left - cr.left + cv.scrollLeft + fx * sc, y = sr.top - cr.top + cv.scrollTop + (fy - R.g.vy0) * sc;
-  const okX = x > cv.scrollLeft + 70 && x < cv.scrollLeft + cv.clientWidth - 70, okY = y > cv.scrollTop + 100 && y < cv.scrollTop + cv.clientHeight * 0.62; // keep it in the upper part: the sticky playback bar can cover the lower edge
+  const okX = x > cv.scrollLeft + 112 && x < cv.scrollLeft + cv.clientWidth - 90, okY = y > cv.scrollTop + 100 && y < cv.scrollTop + cv.clientHeight * 0.62; // keep it in the upper part: the sticky playback bar can cover the lower edge
   if (okX && okY) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cv.scrollTo({ left: okX ? cv.scrollLeft : Math.max(0, x - cv.clientWidth / 2), top: okY ? cv.scrollTop : Math.max(0, y - cv.clientHeight * 0.38), behavior: reduced ? "auto" : "smooth" });
@@ -621,8 +1419,8 @@ function renderParams() { // rebuilt only when the algorithm or n changes, so th
   const needS = S.algo !== "kruskal", needE = S.algo === "dijkstra", host = $("params"), key = S.algo + "|" + S.n, mx = S.n ? ' max="' + (S.n - 1) + '"' : "";
   if (host.dataset.key !== key) {
     host.dataset.key = key; let ph = "";
-    if (needS) ph += '<label for="pStart">Vertex เริ่มต้น <span class="fld"><input id="pStart" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
-    if (needE) ph += '<label for="pEnd">Vertex ปลายทาง <span class="fld"><input id="pEnd" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (needS) ph += '<label for="pStart"><span class="role"><svg class="ic" aria-hidden="true"><use href="#i-restaurant"/></svg><span class="rt">ร้านอาหาร</span></span> Vertex เริ่มต้น <span class="fld"><input id="pStart" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (needE) ph += '<label for="pEnd"><span class="role"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="rt">ลูกค้า</span></span> Vertex ปลายทาง <span class="fld"><input id="pEnd" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
     if (!needS) ph += '<span class="none">Kruskal ไม่ต้องระบุ Vertex เริ่มต้นหรือปลายทาง</span>';
     host.innerHTML = ph;
   }
@@ -640,7 +1438,7 @@ function render() {
   if (S.error) { b.hidden = false; setText(b, "ข้อผิดพลาด: " + (S.error.line != null && !/บรรทัด|^Line \d/i.test(S.error.message) ? "บรรทัด " + S.error.line + ": " : "") + S.error.message + (S.error.reason ? " (รหัส " + S.error.reason + ")" : "") + (S.keptRun ? " — ยังไม่ได้ใช้ค่านี้ แสดงผลการรันล่าสุดที่ถูกต้องอยู่" : "")); } else b.hidden = true;
   const w = $("warns"), ws = S.trace ? S.trace.warnings : [];
   if (ws.length) { w.hidden = false; w.textContent = "คำเตือน: " + ws.join("; "); } else w.hidden = true;
-  const tr = S.trace;
+  const tr = S.trace; updateRail();
   if (!tr) {
     $("cnotes").innerHTML = ""; $("chint").innerHTML = "";
     $("canvas").innerHTML = S.loading ? '<p class="empty" aria-busy="true">กำลังโหลด…</p>' : '<p class="empty">ไม่มีกราฟให้แสดง แก้ไขข้อมูลกราฟหรือเลือกกราฟตัวอย่างอื่น</p>'; $("side").innerHTML = "";
@@ -651,7 +1449,7 @@ function render() {
   if (strip && strip.node) strip.node.remove();
   const keepTop = (document.querySelector("#side .scroll") || {}).scrollTop || 0;
   $("side").innerHTML = sideHTML(tr, S.step, view);
-  setText($("live"), captionOf(tr, tr.steps[S.step])); // a persistent status region is announced; the replaced visible caption is not
+  setText($("live"), window.__live || captionOf(tr, tr.steps[S.step])); // a persistent status region is announced; the replaced visible caption is not
   if (tr.algo === "dijkstra") {
     const host = $("stripHost");
     if (strip && strip.id === tr.id && strip.node) host.appendChild(strip.node); else { strip = null; stripBuild(tr, host); } // keep the strip DOM alive so markers glide
@@ -666,6 +1464,7 @@ function render() {
   $("count").textContent = "ขั้นที่ " + (S.step + 1) + " จาก " + tr.steps.length;
   dis("bBack", S.step === 0); dis("bRestart", S.step === 0); dis("bNext", S.step === last); dis("bPlay", false);
   $("bPlay").textContent = S.playing ? "หยุดชั่วคราว" : "เล่น";
+  updateRail();
 }
 /* ---------------- playback ---------------- */
 function stop() { S.playing = false; if (S.timer) { clearInterval(S.timer); S.timer = null; } }
@@ -678,17 +1477,290 @@ function play() {
   S.timer = setInterval(() => { if (S.step >= S.trace.steps.length - 1) { stop(); render(); return; } S.step++; render(); }, 900);
 }
 
+/* ---------------- graph editor ----------------
+   The editor builds the same "N M / u v w" text the CLI and /api/run already use, so the API contract is unchanged.
+   The server stays the final validator; the checks below mirror src/input_loader.py so an invalid draft is never sent. */
+/* editor-core:start (pure functions: no DOM, no network) */
+const GE_MAX_N = 30, GE_MAX_M = 100; // same limits as src/web.py (MAX_N, MAX_M)
+let geUid = 0;
+const geInt = s => /^[+-]?\d+$/.test(s);
+const geNum = s => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN;
+function geParse(text) { // legacy text -> {n, rows} (rows keep the raw tokens so each bad value is flagged in its own row) or {error}
+  const lines = [];
+  text.split(/\r?\n/).forEach((raw, i) => { const t = raw.split("#")[0].trim(); if (t) lines.push([i + 1, t.split(/\s+/)]); });
+  if (!lines.length) return { error: "ไม่พบข้อมูล บรรทัดแรกต้องเป็น N M" };
+  const [hl, ht] = lines[0];
+  if (ht.length !== 2 || !geInt(ht[0]) || !geInt(ht[1])) return { error: "บรรทัด " + hl + ": บรรทัดแรกต้องเป็น N M (จำนวนเต็มสองค่า)" };
+  const n = Number(ht[0]), m = Number(ht[1]);
+  if (n < 1) return { error: "บรรทัด " + hl + ": N ต้องอย่างน้อย 1" };
+  if (m < 0) return { error: "บรรทัด " + hl + ": M ต้องไม่ติดลบ" };
+  if (n > GE_MAX_N) return { error: "N = " + n + " เกินขีดจำกัด " + GE_MAX_N };
+  if (m > GE_MAX_M) return { error: "M = " + m + " เกินขีดจำกัด " + GE_MAX_M };
+  const body = lines.slice(1);
+  if (body.length !== m) return { error: "จำนวนเส้นไม่ตรง: ระบุ M = " + m + " แต่พบ " + body.length + " บรรทัด" };
+  for (const [ln, t] of body) if (t.length !== 3) return { error: "บรรทัด " + ln + ": ต้องเป็น u v w (สามค่า)" };
+  return { n: String(n), rows: body.map(([, t]) => ({ id: ++geUid, u: t[0], v: t[1], w: t[2] })) };
+}
+function geSerialize(n, rows) {
+  return n.trim() + " " + rows.length + "\n" + rows.map(r => [r.u, r.v, r.w].map(x => x.trim()).join(" ")).join("\n") + (rows.length ? "\n" : "");
+}
+function geValidate(n, rows) { // errors block loading; self-loops and duplicates only warn (the backend skips them, keeping the first)
+  const out = { nErr: null, rows: [], errors: [], N: NaN };
+  const ns = n.trim();
+  if (ns === "") out.nErr = "กรอกจำนวน Vertex";
+  else if (!geInt(ns)) out.nErr = "จำนวน Vertex ต้องเป็นจำนวนเต็ม";
+  else { out.N = Number(ns); if (out.N < 1) out.nErr = "ต้องมี Vertex อย่างน้อย 1 จุด"; else if (out.N > GE_MAX_N) out.nErr = "เกินขีดจำกัด ใช้ได้ไม่เกิน " + GE_MAX_N + " Vertex"; }
+  if (out.nErr) out.errors.push({ id: "n", text: out.nErr });
+  const N = out.N, rangeOk = !out.nErr, seen = new Map();
+  rows.forEach((r, i) => {
+    const o = { id: r.id, no: i + 1, f: { u: null, v: null, w: null }, status: "ok", msgs: [], pair: null, w: null };
+    const chk = (k, label) => {
+      const t = r[k].trim();
+      if (t === "") o.f[k] = "กรอก" + label;
+      else if (!geInt(t)) o.f[k] = label + "ต้องเป็นจำนวนเต็ม";
+      else if (rangeOk && (Number(t) < 0 || Number(t) >= N)) o.f[k] = label + " " + Number(t) + " อยู่นอกช่วง 0 ถึง " + (N - 1);
+      else if (!rangeOk && Number(t) < 0) o.f[k] = label + "ต้องไม่ติดลบ";
+    };
+    chk("u", "จุดเริ่ม"); chk("v", "จุดปลาย");
+    const ws = r.w.trim();
+    if (ws === "") o.f.w = "กรอกน้ำหนัก";
+    else { const w = geNum(ws); if (!Number.isFinite(w)) o.f.w = "น้ำหนักต้องเป็นตัวเลข"; else if (w < 0) o.f.w = "น้ำหนักติดลบ (" + ws + ") ไม่รองรับ ใส่ 0 ขึ้นไป"; }
+    const fe = [o.f.u, o.f.v, o.f.w].filter(Boolean);
+    if (fe.length) { o.status = "error"; o.msgs = fe; out.errors.push({ id: r.id, text: "แถว " + o.no + ": " + fe[0] }); }
+    else {
+      const u = Number(r.u.trim()), v = Number(r.v.trim());
+      if (u === v) { o.status = "skip"; o.msgs = ["เส้นวนกลับจุดเดิม (" + u + " → " + u + ") เซิร์ฟเวอร์จะข้ามเส้นนี้ ข้อมูลในแถวยังอยู่ครบ"]; }
+      else {
+        const key = Math.min(u, v) + "," + Math.max(u, v);
+        if (seen.has(key)) { o.status = "skip"; o.msgs = ["ซ้ำกับแถว " + seen.get(key) + " (" + u + "–" + v + " กับ " + v + "–" + u + " เป็นเส้นเดียวกัน) เซิร์ฟเวอร์เก็บแถวแรกและข้ามแถวนี้ ข้อมูลในแถวยังอยู่ครบ"]; }
+        else { seen.set(key, o.no); o.pair = [Math.min(u, v), Math.max(u, v)]; o.w = geNum(ws); }
+      }
+    }
+    out.rows.push(o);
+  });
+  if (rows.length > GE_MAX_M) out.errors.push({ id: "add", text: "มี " + rows.length + " Edge เกินขีดจำกัด " + GE_MAX_M + " ลบออกอย่างน้อย " + (rows.length - GE_MAX_M) + " แถว" });
+  out.valid = !out.errors.length;
+  out.used = out.rows.filter(o => o.status === "ok").length; out.skipped = out.rows.filter(o => o.status === "skip").length;
+  return out;
+}
+/* editor-core:end */
+
+const GE = { n: "5", rows: [], sampleKey: null, originSer: "5 0\n", loadedSer: null, view: "edit", hot: null, removed: null, pendingKey: null, V: null, pvTimer: null };
+const geLive = msg => { const el = $("gtLive"); el.textContent = ""; setTimeout(() => { el.textContent = msg; }, 30); }; // empty first so the same message is announced again
+const geRow = id => document.querySelector('.gtitem[data-id="' + id + '"]');
+const geDraftSer = () => geSerialize(GE.n, GE.rows);
+const geModified = () => geDraftSer() !== GE.originSer;
+const geUnloaded = () => GE.loadedSer === null ? geModified() : geDraftSer() !== GE.loadedSer; // a sample that failed to parse has no loaded copy to compare with
+function geCanon(text) { const p = geParse(text); return p.error ? null : geSerialize(p.n, p.rows); }
+
+function geSetDraft(n, rows, sampleKey, originSer) { GE.n = n; GE.rows = rows; GE.sampleKey = sampleKey; GE.originSer = originSer; GE.hot = null; GE.removed = null; $("gtUndo").hidden = true; geRenderRows(); }
+function geUseSample(key, text) { // the editor gets a working copy; the sample itself is never written
+  const p = geParse(text);
+  GE.loadedSer = geCanon(text);
+  if (p.error) { // an invalid original sample: keep the raw text in the import box so it can be inspected and fixed
+    geSetDraft("5", [], key, "5 0\n"); $("gtImp").value = text; $("gtAdv").open = true;
+    $("gtImpErr").innerHTML = '<div class="gtimperr"><b>ตัวอย่างนี้ไม่ผ่านการตรวจสอบ:</b> ' + esc(p.error) + " แก้ข้อความด้านบนแล้วกด \"นำเข้าเป็นตาราง\"</div>";
+    return;
+  }
+  $("gtImpErr").innerHTML = ""; $("gtImp").value = "";
+  geSetDraft(p.n, p.rows, key, geSerialize(p.n, p.rows));
+}
+function geRenderRows() {
+  $("gtRows").innerHTML = GE.rows.map((r, i) => '<li class="gtitem" data-id="' + r.id + '"><div class="gtrow" role="group" aria-label="Edge แถวที่ ' + (i + 1) + '"><span class="idx" aria-hidden="true">' + (i + 1) + "</span>" +
+    ["u", "v", "w"].map(k => '<input class="gtf" data-k="' + k + '" data-id="' + r.id + '" value="' + esc(r[k]) + '" inputmode="' + (k === "w" ? "decimal" : "numeric") + '" autocomplete="off" aria-label="' + (k === "u" ? "จาก" : k === "v" ? "ถึง" : "น้ำหนัก") + " แถวที่ " + (i + 1) + '">').join("") +
+    '<button type="button" class="rm" data-rm="' + r.id + '" aria-label="ลบ Edge แถวที่ ' + (i + 1) + '">ลบ</button></div><div data-msgs="' + r.id + '"></div></li>').join("");
+  geUpdate(true);
+}
+let geLastKey = "";
+function geUpdate(structural) {
+  const V = geValidate(GE.n, GE.rows); GE.V = V;
+  const nIn = $("gtN"); if (document.activeElement !== nIn) nIn.value = GE.n;
+  nIn.setAttribute("aria-invalid", V.nErr ? "true" : "false");
+  $("gtNHelp").textContent = V.nErr ? "" : "Vertex ID ที่ใช้ได้: 0 ถึง " + (V.N - 1) + (V.N === 1 ? " (มี Vertex เดียว)" : "");
+  $("gtNMsg").innerHTML = V.nErr ? '<div class="gtmsg err" style="margin-left:0" id="gtNErr"><b>ผิดพลาด:</b> ' + esc(V.nErr) + "</div>" : "";
+  nIn.setAttribute("aria-describedby", V.nErr ? "gtNHelp gtNErr" : "gtNHelp");
+  V.rows.forEach(o => {
+    const li = geRow(o.id); if (!li) return;
+    li.classList.toggle("hot", GE.hot === o.id);
+    ["u", "v", "w"].forEach(k => { const inp = li.querySelector('input[data-k="' + k + '"]'); inp.setAttribute("aria-invalid", o.f[k] ? "true" : "false"); if (o.status === "skip") inp.setAttribute("data-warn", "1"); else inp.removeAttribute("data-warn"); if (o.msgs.length) inp.setAttribute("aria-describedby", "gtm" + o.id); else inp.removeAttribute("aria-describedby"); });
+    li.querySelector("[data-msgs]").innerHTML = o.msgs.length ? '<div class="gtmsg ' + (o.status === "error" ? "err" : "warn") + '" id="gtm' + o.id + '"><b>' + (o.status === "error" ? "ผิดพลาด:" : "ข้อสังเกต:") + "</b> " + o.msgs.map(esc).join(" · ") + "</div>" : "";
+  });
+  $("gtCount").textContent = "Edge " + GE.rows.length + " / " + GE_MAX_M;
+  dis("gtAdd", GE.rows.length >= GE_MAX_M);
+  // status summary + load button
+  const st = $("gtStatus"); st.className = "gtstatus" + (V.valid ? "" : " bad");
+  st.innerHTML = V.valid
+    ? "<p><b>พร้อมโหลด:</b> ใช้ " + V.used + " Edge" + (V.skipped ? " และข้าม " + V.skipped + " Edge (ดูข้อสังเกตเส้นประในตาราง)" : "") + (GE.rows.length ? "" : " ยังไม่มี Edge ก็โหลดได้ จะได้กราฟที่ไม่มีเส้นเชื่อม") + "</p>"
+    : "<p><b>ยังโหลดไม่ได้:</b> มี " + V.errors.length + " จุดที่ต้องแก้</p><ul>" + V.errors.slice(0, 5).map(e => '<li><a href="#" data-goto="' + e.id + '">' + esc(e.text) + "</a></li>").join("") + (V.errors.length > 5 ? "<li>และอีก " + (V.errors.length - 5) + " จุด</li>" : "") + "</ul>";
+  dis("gtLoad", !V.valid);
+  $("gtLoadHelp").textContent = V.valid ? "การแก้ตารางยังไม่เปลี่ยนกราฟที่โหลด จนกว่าจะกดปุ่มนี้" : "แก้ข้อผิดพลาดก่อน ปุ่มนี้จึงจะโหลดได้";
+  // announce only when the state changes (not on every keystroke)
+  const key = V.valid ? "ok" + V.used + "/" + V.skipped : "bad" + V.errors.length;
+  if (key !== geLastKey) { geLastKey = key; geLive(V.valid ? "พร้อมโหลด ใช้ " + V.used + " Edge" + (V.skipped ? " ข้าม " + V.skipped : "") : "ยังโหลดไม่ได้ มี " + V.errors.length + " จุดที่ต้องแก้"); }
+  // copy bar
+  const smp = GE.sampleKey && SAMPLES.find(x => x.name === GE.sampleKey), mod = geModified();
+  $("gtCopy").innerHTML = smp ? "<b>กำลังแก้สำเนา</b> ของ " + esc(sampleLabel(smp)) + (mod ? " (แก้ไขแล้ว)" : "") + ' <span class="muted">ไฟล์ต้นฉบับไม่ถูกแก้</span>' : "<b>กราฟที่กำหนดเอง</b>" + (mod ? " (แก้ไขแล้ว)" : "");
+  $("gtReset").textContent = smp ? "คืนค่าตามตัวอย่างเดิม" : "คืนค่าตามที่นำเข้า"; dis("gtReset", !mod);
+  geSchedulePreview(structural);
+}
+function geSchedulePreview(now) { clearTimeout(GE.pvTimer); if (now) geRenderPreview(); else GE.pvTimer = setTimeout(geRenderPreview, 250); }
+
+function geDrawSvg(n, os, hotId) { // reuses the page's own deterministic edge routing (routeGraph) for the preview
+  if (!(n >= 1)) return "";
+  const used = os.filter(o => o.status === "ok"), edges = used.map(o => [o.pair[0], o.pair[1], o.w]);
+  if (layoutCache.size > 30) layoutCache.clear();
+  const R = routeGraph(n, edges), g = R.g, deg = new Array(n).fill(0); edges.forEach(e => { deg[e[0]]++; deg[e[1]]++; });
+  let parts = "";
+  R.E.forEach(e => { parts += '<path d="' + e.d + '" fill="none" stroke="#E3D9C3" stroke-width="' + (R.E.length > 40 ? 9 : 13) + '" stroke-linecap="round"/>'; });
+  R.E.forEach(e => { const id = used[e.idx].id; parts += '<g data-row="' + id + '"' + (hotId === id ? ' class="hot"' : "") + '><path class="ge" d="' + e.d + '"' + (R.E.length > 40 ? ' style="stroke-width:1.6"' : "") + '/><path class="gehit" d="' + e.d + '"/><title>Edge ' + e.u + "–" + e.v + ", Weight " + e.w + "</title></g>"; });
+  R.E.forEach(e => { parts += '<text class="wlab" x="' + e.label.x + '" y="' + (e.label.y + 7.5) + '">' + esc(e.w) + "</text>"; });
+  for (let v = 0; v < n; v++) { const p = g.pos[v]; parts += "<g><title>Vertex " + v + (deg[v] ? "" : " (ยังไม่มีเส้นเชื่อม)") + '</title><circle cx="' + p.x + '" cy="' + p.y + '" r="' + G.R + '" fill="#FFFDF8" stroke="#14213D" stroke-width="2.5"' + (deg[v] ? "" : ' class="gtiso"') + '/><text class="vname" x="' + p.x + '" y="' + (p.y + 8) + '">' + v + "</text></g>"; }
+  const minW = Math.ceil(g.w * 0.93), st0 = R.stats, dense = st0.labelsCovered > 0 ? '<p class="muted" style="margin:6px 0 0">กราฟหนาแน่น: ' + st0.labelsCovered + ' ค่าน้ำหนักถูกบังบางส่วนในรูป ดูค่าครบได้ที่ตาราง Edge</p>' : "";
+  return '<div class="gtcanvas" tabindex="0" role="region" aria-label="ตัวอย่างกราฟ เลื่อนได้ทั้งแนวตั้งและแนวนอน"><svg role="img" aria-label="กราฟมี ' + n + " Vertex และ " + used.length + ' Edge จัดวางตามตารางคงที่" viewBox="0 ' + g.vy0 + " " + g.w + " " + g.vh + '" style="min-width:' + minW + 'px">' + parts + "</svg>" +
+    '<ul class="sr">' + used.map(o => "<li>Edge " + o.pair[0] + " ถึง " + o.pair[1] + ", Weight " + o.w + "</li>").join("") + "</ul></div>" + dense;
+}
+function geRenderPreview() { geRenderPreviewNow(); geScrollHint(); }
+function geRenderPreviewNow() {
+  if ($("gtbox").hidden) return; // drawn when the editor is opened
+  const V = GE.V, live = GE.view === "live", p = $("gtPv");
+  const wide = getComputedStyle($("gtv-edit")).display === "none";
+  document.querySelectorAll("#gtViews button").forEach(b => { const on = b.dataset.v === GE.view || (wide && GE.view === "edit" && b.dataset.v === "draft"); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+  $("gtGrid").dataset.view = GE.view; p.setAttribute("aria-labelledby", "gtv-" + (live ? "live" : "draft"));
+  if (!live) {
+    const same = GE.loadedSer !== null && V.valid && geDraftSer() === GE.loadedSer;
+    p.innerHTML = '<span class="gtbadge draft">ฉบับร่าง: ' + (same ? "ตรงกับกราฟที่โหลดอยู่" : "ยังไม่ได้โหลด") + "</span>" +
+      '<p class="gtstats">' + (V.valid ? "N = " + V.N + " · ใช้ " + V.used + " Edge" + (V.skipped ? " · ข้าม " + V.skipped : "") : (V.nErr ? "ยังวาดกราฟไม่ได้เพราะจำนวน Vertex ไม่ถูกต้อง" : "ฉบับร่างมีข้อผิดพลาด แถวที่ผิดจึงไม่ถูกวาด")) + "</p>" +
+      (V.nErr ? "" : geDrawSvg(V.N, V.rows, GE.hot)) +
+      '<p class="muted" style="margin:6px 0 0">เลื่อนเมาส์หรือโฟกัสที่แถวในตารางเพื่อเน้นเส้นนั้น (สีส้มหนา) กดที่เส้นเพื่อไปที่แถว · วงกลมเส้นประคือ Vertex ที่ยังไม่มีเส้นเชื่อม · เส้นที่จะถูกข้ามไม่ถูกวาด</p>';
+  } else {
+    const L = geParse(S.text), LV = L.error ? null : geValidate(L.n, L.rows);
+    if (!LV || !LV.valid) { p.innerHTML = '<span class="gtbadge live">โหลดแล้ว</span><p class="gtstats">กราฟที่โหลดล่าสุดไม่ผ่านการตรวจสอบ ดูข้อความผิดพลาดของเซิร์ฟเวอร์ด้านล่างของหน้า</p><pre class="gtout" tabindex="0" aria-label="ข้อความที่ส่งให้เซิร์ฟเวอร์">' + esc(S.text) + "</pre>"; return; }
+    const stale = geDraftSer() !== geCanon(S.text);
+    p.innerHTML = '<span class="gtbadge live">โหลดแล้ว</span>' + (stale ? '<span class="gtbadge draft">ฉบับร่างแก้ไขหลังโหลด ยังไม่ตรงกัน</span>' : '<span class="gtbadge">ตรงกับฉบับร่าง</span>') +
+      '<p class="gtstats">N = ' + LV.N + " · ใช้ " + LV.used + " Edge" + (LV.skipped ? " · ข้าม " + LV.skipped : "") + "</p>" + geDrawSvg(LV.N, LV.rows, null) +
+      '<h2>ข้อความที่ส่งให้เซิร์ฟเวอร์</h2><pre class="gtout" tabindex="0" aria-label="ข้อความที่ส่งให้เซิร์ฟเวอร์">' + esc(S.text) + '</pre><p class="muted" style="margin:6px 0 0">รูปแบบเดียวกับไฟล์ <span class="mono">N M / u v w</span> เดิม จึงใช้กับ CLI ได้โดยไม่ต้องเปลี่ยน' + (LV.skipped ? " · เส้นที่ถูกข้ามจะมีคำเตือนจากเซิร์ฟเวอร์ตามเดิม" : "") + "</p>";
+  }
+}
+function geScrollHint() { // same hint as the main canvas: the preview keeps the 20px text floor by scrolling sideways
+  document.querySelectorAll("#gtPv .gtcanvas").forEach(c => { let h = c.nextElementSibling; const need = c.scrollWidth > c.clientWidth + 2; if (need && !(h && h.classList.contains("gthint"))) c.insertAdjacentHTML("afterend", '<p class="muted gthint" style="margin:4px 0 0">เลื่อนกราฟไปทางซ้าย-ขวาเพื่อดูทั้งหมด</p>'); });
+}
+function geSetView(v, focus) { GE.view = v; geRenderPreview(); if (focus) { const wide = getComputedStyle($("gtv-edit")).display === "none"; $("gtv-" + (wide && v === "edit" ? "draft" : v)).focus(); } }
+
+function geAddRow() {
+  if (GE.rows.length >= GE_MAX_M) return;
+  GE.rows.push({ id: ++geUid, u: "", v: "", w: "" }); geRenderRows();
+  const last = $("gtRows").lastElementChild; last.querySelector('input[data-k="u"]').focus(); last.scrollIntoView({ block: "nearest" });
+  geLive("เพิ่มแถวที่ " + GE.rows.length + " แล้ว");
+}
+function geRequestSample(key) { // returns true when the switch may go ahead now
+  if (geUnloaded()) {
+    GE.pendingKey = key; $("gtConfirmTxt").textContent = "ฉบับร่างในตัวแก้ไขมีการแก้ไขที่ยังไม่ได้โหลด ถ้าเปลี่ยนตัวอย่าง การแก้ไขนี้จะหายไป";
+    $("gtConfirm").hidden = false; $("sample").value = S.sample; $("gtConfirmNo").focus(); return false;
+  }
+  return true;
+}
+function geLoad() {
+  const V = GE.V;
+  if (!V.valid) { const e = V.errors[0], el = e.id === "n" ? $("gtN") : e.id === "add" ? $("gtAdd") : (geRow(e.id) && (geRow(e.id).querySelector('input[aria-invalid="true"]') || geRow(e.id).querySelector("input"))); geSetView("edit"); if (el) { el.focus(); el.scrollIntoView({ block: "center" }); } geLive("ยังโหลดไม่ได้ " + e.text); return; }
+  const text = geDraftSer(), keep = GE.sampleKey && !geModified();
+  GE.loadedSer = text; S.text = text; S.sample = keep ? GE.sampleKey : ""; $("sample").value = S.sample; showSampleNote(S.sample);
+  geSetView("live"); geUpdate(true); geLive("โหลดกราฟแล้ว N = " + V.N + " ใช้ " + V.used + " Edge ผลของอัลกอริทึมอยู่ด้านล่างของหน้า");
+  refresh(true);
+}
+
+$("gtN").addEventListener("input", e => { GE.n = e.target.value; geUpdate(false); });
+$("gtAdd").addEventListener("click", () => { if (enabled("gtAdd")) geAddRow(); });
+$("gtRows").addEventListener("input", e => { const t = e.target; if (t.dataset.k) { GE.rows.find(r => r.id == t.dataset.id)[t.dataset.k] = t.value; geUpdate(false); } });
+$("gtRows").addEventListener("keydown", e => {
+  const t = e.target; if (e.key !== "Enter" || !t.dataset.k) return; e.preventDefault();
+  const idx = GE.rows.findIndex(r => r.id == t.dataset.id), order = ["u", "v", "w"], ki = order.indexOf(t.dataset.k);
+  if (ki < 2) t.closest(".gtrow").querySelector('input[data-k="' + order[ki + 1] + '"]').focus();
+  else if (idx === GE.rows.length - 1) geAddRow();
+  else $("gtRows").children[idx + 1].querySelector('input[data-k="u"]').focus();
+});
+$("gtRows").addEventListener("click", e => {
+  const b = e.target.closest("button[data-rm]"); if (!b) return;
+  const idx = GE.rows.findIndex(r => r.id == b.dataset.rm), [row] = GE.rows.splice(idx, 1); GE.removed = { row, idx }; geRenderRows();
+  $("gtUndo").hidden = false; $("gtUndo").innerHTML = 'ลบแถว ' + (idx + 1) + ' แล้ว <button type="button" id="gtUndoBtn">เลิกลบ</button>';
+  const nx = $("gtRows").children[Math.min(idx, GE.rows.length - 1)]; if (nx) nx.querySelector("input").focus(); else $("gtAdd").focus();
+  geLive("ลบแถว " + (idx + 1) + " แล้ว กด เลิกลบ เพื่อกู้คืน");
+});
+$("gtUndo").addEventListener("click", e => {
+  if (e.target.id !== "gtUndoBtn" || !GE.removed) return;
+  const { row, idx } = GE.removed; GE.rows.splice(idx, 0, row); GE.removed = null; $("gtUndo").hidden = true; geRenderRows();
+  geRow(row.id).querySelector('input[data-k="u"]').focus(); geLive("กู้คืนแถว " + (idx + 1) + " แล้ว");
+});
+const geHot = id => { GE.hot = id; document.querySelectorAll(".gtitem").forEach(li => li.classList.toggle("hot", li.dataset.id == id)); document.querySelectorAll("#gtPv g[data-row]").forEach(g => g.classList.toggle("hot", g.dataset.row == id)); };
+$("gtRows").addEventListener("mouseover", e => { const li = e.target.closest(".gtitem"); if (li && GE.hot != li.dataset.id) geHot(Number(li.dataset.id)); });
+$("gtRows").addEventListener("mouseleave", () => geHot(null));
+$("gtRows").addEventListener("focusin", e => { const li = e.target.closest(".gtitem"); if (li) geHot(Number(li.dataset.id)); });
+$("gtRows").addEventListener("focusout", () => geHot(null));
+$("gtPv").addEventListener("click", e => { const g = e.target.closest("g[data-row]"); if (!g) return; geSetView("edit"); const inp = document.querySelector('.gtitem[data-id="' + g.dataset.row + '"] input[data-k="u"]'); if (inp) { inp.focus(); inp.scrollIntoView({ block: "center" }); } });
+$("gtStatus").addEventListener("click", e => {
+  const a = e.target.closest("a[data-goto]"); if (!a) return; e.preventDefault(); geSetView("edit");
+  const id = a.dataset.goto, el = id === "n" ? $("gtN") : id === "add" ? $("gtAdd") : geRow(id) && (geRow(id).querySelector('input[aria-invalid="true"]') || geRow(id).querySelector("input"));
+  if (el) { el.focus(); el.scrollIntoView({ block: "center" }); }
+});
+$("gtLoad").addEventListener("click", geLoad);
+$("gtReset").addEventListener("click", () => {
+  if (!enabled("gtReset")) return;
+  const smp = GE.sampleKey && SAMPLES.find(x => x.name === GE.sampleKey);
+  if (smp) geUseSample(smp.name, smp.text); else { const p = geParse(GE.originSer); geSetDraft(p.n, p.rows, null, GE.originSer); }
+  geLive("คืนค่าแล้ว"); $("gtReset").focus();
+});
+$("gtViews").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) geSetView(b.dataset.v, false); });
+$("gtViews").addEventListener("keydown", e => {
+  const tabs = [...document.querySelectorAll("#gtViews button")].filter(b => b.offsetParent !== null); let i = tabs.findIndex(b => b.getAttribute("aria-selected") === "true");
+  if (e.key === "ArrowRight") i = (i + 1) % tabs.length; else if (e.key === "ArrowLeft") i = (i + tabs.length - 1) % tabs.length; else if (e.key === "Home") i = 0; else if (e.key === "End") i = tabs.length - 1; else return;
+  e.preventDefault(); geSetView(tabs[i].dataset.v, true);
+});
+$("gtImpBtn").addEventListener("click", () => {
+  const p = geParse($("gtImp").value);
+  if (p.error) { $("gtImpErr").innerHTML = '<div class="gtimperr"><b>นำเข้าไม่ได้:</b> ' + esc(p.error) + "</div>"; return; }
+  $("gtImpErr").innerHTML = ""; geSetDraft(p.n, p.rows, null, geSerialize(p.n, p.rows)); geLive("นำเข้าแล้ว " + p.rows.length + " Edge ตรวจสอบตารางก่อนกดโหลดกราฟนี้");
+});
+$("gtConfirmYes").addEventListener("click", () => { const k = GE.pendingKey; GE.pendingKey = null; $("gtConfirm").hidden = true; loadSample(k); $("sample").focus(); });
+$("gtConfirm").addEventListener("keydown", e => { if (e.key === "Escape") $("gtConfirmNo").click(); });
+$("gtConfirmNo").addEventListener("click", () => { GE.pendingKey = null; $("gtConfirm").hidden = true; $("sample").focus(); });
+window.addEventListener("resize", () => { if ($("gtbox") && !$("gtbox").hidden) geRenderPreview(); });
+
 /* ---------------- wiring ---------------- */
 let SAMPLES = [];
 const INVALID_SAMPLES = new Set(["test8_bad_range.txt", "test9_bad_count.txt", "test10_bad_negative.txt", "test11_bad_number.txt"]); // deliberate invalid-input examples; only the dropdown label changes, the value stays the file name
+const GROUP_LABELS = { original: "ข้อมูลเดิม", presentation: "ข้อมูลเพิ่มเติมสำหรับนำเสนอ" };
+const PRESENTATION_INFO = { // Thai title + one-line purpose for each presentation sample (keyed by file name)
+  "pres01_simple_path.txt": ["เส้นทางตรงอย่างง่าย", "กราฟเส้นตรง 6 Vertex ใช้แนะนำ Vertex และ Edge ทุกอัลกอริทึมให้ผลที่ตามได้ง่ายที่สุด"],
+  "pres02_branching.txt": ["กราฟแตกกิ่ง", "โครงสร้างต้นไม้ 3 กิ่งจาก Vertex 0 เห็นชัดว่า DFS ลงลึกสุดกิ่งก่อน ส่วน BFS ไล่ทีละระดับ"],
+  "pres03_shortest_path.txt": ["ท้าทาย Shortest Path", "มีหลายเส้นทางน้ำหนักต่างกัน เส้นที่ผ่านน้อย Edge ไม่ใช่เส้นที่สั้นที่สุด (0 → 4 ต้องได้ 10) เหมาะอธิบายการเลือกของ Dijkstra"],
+  "pres04_dense_network.txt": ["เครือข่ายหนาแน่น", "12 Vertex 36 Edge เชื่อมกันถี่ ใช้ดูการสำรวจกราฟซับซ้อนและ MST ที่ต้องตัด Edge ทิ้งจำนวนมาก"],
+  "pres05_cyclic.txt": ["กราฟมีวงจรหลายวง", "มีทั้งสามเหลี่ยม สี่เหลี่ยม และวงใหญ่ ใช้อธิบายการจำสถานะ visited และการที่ Kruskal ข้าม Edge ที่ทำให้เกิดวงจร"],
+  "pres06_equal_weight.txt": ["น้ำหนักเท่ากัน", "Edge ส่วนใหญ่น้ำหนัก 2 เกิดกรณีเสมอกัน ดูว่าลำดับเลือกขึ้นกับลำดับ Edge และ Vertex ที่ป้อนเข้า"],
+  "pres07_disconnected.txt": ["กราฟไม่เชื่อมต่อ", "4 ส่วนที่ไม่ติดกัน (Vertex 9 โดดเดี่ยว) Dijkstra ไป Vertex 4 ไม่ถึง Prim เริ่มที่ Vertex 0 จึงได้ต้นไม้เฉพาะส่วนของ Vertex 0 ส่วน Kruskal ได้ Minimum Spanning Forest (MSF) ครบทุกส่วน ซึ่งไม่ใช่ MST ของทั้งกราฟ"],
+  "pres08_mst_comparison.txt": ["เปรียบเทียบ MST ของ Prim กับ Kruskal", "น้ำหนักไม่ซ้ำกันเลย ทั้งสองได้ MST น้ำหนัก 41 เท่ากัน แต่เลือก Edge ตามลำดับต่างกัน"],
+};
+function showSampleNote(name) {
+  const el = $("sampleNote"), info = PRESENTATION_INFO[name];
+  if (!info) { el.hidden = true; el.textContent = ""; return; }
+  el.innerHTML = "<b>" + esc(info[0]) + "</b> — " + esc(info[1]); el.hidden = false;
+}
+function sampleLabel(x) {
+  if (INVALID_SAMPLES.has(x.name)) return x.name + " — ตัวอย่างข้อมูลไม่ถูกต้อง";
+  const info = x.group === "presentation" && PRESENTATION_INFO[x.name];
+  return info ? info[0] : x.name;
+}
+function buildSampleOptions() {
+  return ["original", "presentation"].map(g => {
+    const items = SAMPLES.filter(x => (x.group || "original") === g); if (!items.length) return "";
+    return '<optgroup label="' + GROUP_LABELS[g] + '">' + items.map(x => '<option value="' + esc(x.name) + '">' + esc(sampleLabel(x)) + "</option>").join("") + "</optgroup>";
+  }).join("") + '<option value="" hidden>ข้อมูลกราฟที่พิมพ์เอง</option>';
+}
 function loadSample(name) {
   const smp = SAMPLES.find(x => x.name === name); if (!smp) return;
-  S.sample = name; S.text = smp.text; $("gtext").value = smp.text;
+  S.sample = name; S.text = smp.text; showSampleNote(name); geUseSample(name, smp.text);
   refresh(true);
 }
 buildTabs();
-$("sample").addEventListener("change", e => loadSample(e.target.value));
-$("apply").addEventListener("click", () => { S.text = $("gtext").value; S.sample = ""; $("sample").value = ""; refresh(true); });
+$("sample").addEventListener("change", e => { if (e.target.value && geRequestSample(e.target.value)) loadSample(e.target.value); });
 $("tabs").addEventListener("keydown", e => { // arrow keys, Home and End move between algorithm tabs
   const keys = ALGOS.map(a => a[0]); let i = keys.indexOf(S.algo);
   if (e.key === "ArrowRight") i = (i + 1) % keys.length; else if (e.key === "ArrowLeft") i = (i + keys.length - 1) % keys.length; else if (e.key === "Home") i = 0; else if (e.key === "End") i = keys.length - 1; else return;
@@ -708,20 +1780,30 @@ $("bRestart").addEventListener("click", () => { if (!enabled("bRestart")) return
 $("bPlay").addEventListener("click", () => { if (enabled("bPlay")) play(); });
 let resizeTimer = null, lastWidth = innerWidth;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; layoutMain(); if (S.trace) { if (S.trace.algo === "dijkstra") strip = null; render(); } }, 150); });
-$("gtBtn").addEventListener("click", () => { const box = $("gtbox"); box.hidden = !box.hidden; $("gtBtn").setAttribute("aria-expanded", String(!box.hidden)); $("gtBtn").textContent = box.hidden ? "แก้ไขข้อมูลกราฟ" : "ซ่อนข้อมูลกราฟ"; });
-// deep links: ?sample=test1.txt&algo=dijkstra&start=0&end=4&step=9 (step may be "last")
+$("side").addEventListener("click", e => {
+  const b = e.target.closest("button[data-ex],button[data-sec]"); if (!b) return;
+  if (b.dataset.sec) EX.open[b.dataset.sec] = !EX.open[b.dataset.sec];
+  else if (b.dataset.ex === "evidence") EX.evidence = !EX.evidence;
+  else if (b.dataset.ex === "all") { const on = !allOpenNow(); SEC_KEYS.forEach(k => { EX.open[k] = on; }); }
+  render();
+  const sel = b.dataset.sec ? 'button[data-sec="' + b.dataset.sec + '"]' : 'button[data-ex="' + b.dataset.ex + '"]', again = document.querySelector("#side " + sel); if (again) again.focus();
+});
+$("scrub").addEventListener("input", e => { if (!S.trace) return; stop(); go(Number(e.target.value) - 1); });
+$("gtBtn").addEventListener("click", () => { const box = $("gtbox"); box.hidden = !box.hidden; if (!box.hidden) geRenderPreview(); $("gtBtn").setAttribute("aria-expanded", String(!box.hidden)); $("gtBtn").innerHTML = box.hidden ? '<span class="lg">แก้ไขข้อมูลกราฟ</span><span class="sh">แก้ไขกราฟ</span>' : '<span class="lg">ซ่อนข้อมูลกราฟ</span><span class="sh">ซ่อนตัวแก้ไข</span>'; });
+// deep links: ?sample=test1.txt&algo=dijkstra&start=0&end=4&step=9 (step may be "last") and &editor=1 to open the graph editor
 (async function init() {
   const q = new URLSearchParams(location.search);
   S.loading = true; render();
   try { const res = await fetch("/api/samples"); const data = await res.json(); if (!res.ok) throw new Error("samples"); SAMPLES = data.samples || []; }
   catch (e) { SAMPLES = []; S.error = { code: "network", message: "โหลดรายการกราฟตัวอย่างไม่ได้ แต่ยังพิมพ์ข้อมูลกราฟเองได้ที่ \"แก้ไขข้อมูลกราฟ\"", message_en: "Could not load the sample list", reason: null, line: null }; }
   S.loading = false;
-  $("sample").innerHTML = SAMPLES.map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + (INVALID_SAMPLES.has(x.name) ? " — ตัวอย่างข้อมูลไม่ถูกต้อง" : "") + "</option>").join("") + '<option value="" hidden>ข้อมูลกราฟที่พิมพ์เอง</option>';
+  $("sample").innerHTML = buildSampleOptions();
   if (ALGOS.some(a => a[0] === q.get("algo"))) S.algo = q.get("algo");
   if (q.has("start")) S.start = Number(q.get("start")); if (q.has("end")) S.end = Number(q.get("end"));
   const first = SAMPLES.find(x => x.name === q.get("sample")) || SAMPLES.find(x => x.name === "test1.txt") || SAMPLES[0];
   if (!first) { render(); return; }
-  S.sample = first.name; S.text = first.text; $("sample").value = first.name; $("gtext").value = first.text;
+  S.sample = first.name; S.text = first.text; $("sample").value = first.name; showSampleNote(first.name); geUseSample(first.name, first.text);
+  if (q.get("editor") === "1") $("gtBtn").click(); // deep link: open the graph editor
   await refresh(true);
   if (q.has("step") && S.trace) { const k = q.get("step"); S.step = k === "last" ? S.trace.steps.length - 1 : Math.max(0, Math.min(S.trace.steps.length - 1, Number(k) - 1)); render(); }
 })();

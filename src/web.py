@@ -158,20 +158,34 @@ def run_request(body, cfg):
 
 
 def list_samples(max_body):
-    """ไฟล์ตัวอย่างจาก whitelist ฝั่งเซิร์ฟเวอร์ (ไม่รับพาธจากไคลเอนต์)"""
-    paths = glob.glob(os.path.join(ROOT, "tests", "test*.txt")) + \
-        glob.glob(os.path.join(ROOT, "web", "samples", "*.txt"))
+    """ไฟล์ตัวอย่างจาก whitelist ฝั่งเซิร์ฟเวอร์ (ไม่รับพาธจากไคลเอนต์)
+
+    group "original" = tests/test*.txt และ web/samples/*.txt (ข้อมูลเดิม)
+    group "presentation" = web/samples/presentation/*.txt (ข้อมูลเพิ่มเติมสำหรับนำเสนอ)
+    ชื่อซ้ำกับข้อมูลเดิมจะถูกข้าม ข้อมูลเดิมมาก่อนเสมอ
+    """
+    groups = (
+        ("original", glob.glob(os.path.join(ROOT, "tests", "test*.txt")) +
+         glob.glob(os.path.join(ROOT, "web", "samples", "*.txt"))),
+        ("presentation", glob.glob(os.path.join(ROOT, "web", "samples", "presentation", "*.txt"))),
+    )
     found = {}
-    for p in paths:
-        name = os.path.basename(p)
-        try:
-            if name in found or not os.path.isfile(p) or os.path.getsize(p) > max_body:
+    result = []
+    for group, paths in groups:
+        names = {}
+        for p in paths:
+            name = os.path.basename(p)
+            try:
+                if name in found or name in names or not os.path.isfile(p) \
+                        or os.path.getsize(p) > max_body:
+                    continue
+                with open(p, encoding="utf-8-sig") as f:
+                    names[name] = f.read()
+            except (OSError, UnicodeDecodeError):
                 continue
-            with open(p, encoding="utf-8-sig") as f:
-                found[name] = f.read()
-        except (OSError, UnicodeDecodeError):
-            continue
-    return [{"name": k, "text": found[k]} for k in sorted(found)]
+        found.update(names)
+        result += [{"name": k, "group": group, "text": names[k]} for k in sorted(names)]
+    return result
 
 
 class Handler(BaseHTTPRequestHandler):

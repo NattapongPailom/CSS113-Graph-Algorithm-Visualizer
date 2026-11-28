@@ -8,6 +8,9 @@ import io
 import json
 import os
 import random
+import re
+import shutil
+import subprocess
 import socket
 import sys
 import threading
@@ -103,7 +106,8 @@ def is_thai(text):
 
 
 def sample_text(name):
-    for d in (os.path.join(ROOT, "tests"), os.path.join(ROOT, "web", "samples")):
+    for d in (os.path.join(ROOT, "tests"), os.path.join(ROOT, "web", "samples"),
+              os.path.join(ROOT, "web", "samples", "presentation")):
         p = os.path.join(d, name)
         if os.path.isfile(p):
             with open(p, encoding="utf-8-sig") as f:
@@ -152,11 +156,21 @@ def t_samples(S):
     names = [x["name"] for x in data["samples"]]
     expected = sorted({os.path.basename(p) for p in
                        glob.glob(os.path.join(ROOT, "tests", "test*.txt")) +
-                       glob.glob(os.path.join(ROOT, "web", "samples", "*.txt"))})
+                       glob.glob(os.path.join(ROOT, "web", "samples", "*.txt")) +
+                       glob.glob(os.path.join(ROOT, "web", "samples", "presentation", "*.txt"))})
     if st != 200 or "application/json" not in h.get("content-type", ""):
         problems.append("สถานะ/ชนิด")
-    if names != expected:
+    if sorted(names) != expected:
         problems.append("ไม่ตรง whitelist %s" % sorted(set(names) ^ set(expected)))
+    groups = {x["name"]: x.get("group") for x in data["samples"]}
+    pres = sorted(n for n, g in groups.items() if g == "presentation")
+    if len(pres) < 8 or any(not n.startswith("pres") for n in pres):
+        problems.append("กลุ่ม presentation ไม่ถูกต้อง %s" % pres)
+    if any(g == "original" for n, g in groups.items() if n.startswith("pres")) or \
+            any(g != "original" for n, g in groups.items() if not n.startswith("pres")):
+        problems.append("ข้อมูลเดิมกับข้อมูลนำเสนอปนกัน")
+    if names != [n for n in names if groups[n] == "original"] + [n for n in names if groups[n] == "presentation"]:
+        problems.append("ข้อมูลเดิมต้องมาก่อน")
     for need in ("test1.txt", "test4.txt", "kruskal_cycle.txt", "test8_bad_range.txt",
                  "test9_bad_count.txt", "test10_bad_negative.txt", "test11_bad_number.txt"):
         if need not in names:
@@ -374,6 +388,8 @@ def t_all_samples(S):
         path = os.path.join(ROOT, "tests", name)
         if not os.path.isfile(path):
             path = os.path.join(ROOT, "web", "samples", name)
+        if not os.path.isfile(path):
+            path = os.path.join(ROOT, "web", "samples", "presentation", name)
         try:
             load_graph(path, [])
             expect = None
@@ -514,6 +530,183 @@ def t_largest(S):
             if k > web.TRACE_LIMIT:
                 problems.append("%s steps %d" % (a, k))
     return verdict(problems, "กราฟใหญ่สุด N=30 M=100 (5 กราฟสุ่ม x 5 อัลกอริทึม) ไม่เกิน 2000 ขั้น")
+
+
+def t_pres07_forest(S):
+    """pres07: Prim = ต้นไม้ของส่วนที่มี Vertex 0 เท่านั้น, Kruskal = Forest 4 ส่วน และคำอธิบายในหน้าแยกสองอย่างนี้"""
+    problems = []
+    r = jsonbody(run(S.port, "pres07_disconnected.txt", "prim", 0))["steps"][-1]["result"]
+    if r["complete"] or r["reached"] != [0, 1, 2, 3] or r["unreached"] != [4, 5, 6, 7, 8, 9] or r["total"] != 6:
+        problems.append("prim pres07 %s" % {k: r[k] for k in ("complete", "reached", "total")})
+    r = jsonbody(run(S.port, "pres07_disconnected.txt", "kruskal"))["steps"][-1]["result"]
+    if not r["is_forest"] or r["components"] != 4 or r["total"] != 15 or len(r["mst"]) != 6:
+        problems.append("kruskal pres07 %s" % {k: r[k] for k in ("is_forest", "components", "total")})
+    with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    line = next((l for l in html.splitlines() if '"pres07_disconnected.txt":' in l), "")
+    for need in ("Prim", "Kruskal", "Minimum Spanning Forest", "ไม่ใช่ MST ของทั้งกราฟ"):
+        if need not in line:
+            problems.append("คำอธิบาย pres07 ไม่มี %r" % need)
+    if "Prim/Kruskal ได้เป็นป่า" in line:
+        problems.append("คำอธิบาย pres07 ยังรวม Prim กับ Kruskal เป็นป่า")
+    return verdict(problems, "pres07: Prim ต้นไม้ส่วนเดียว / Kruskal Forest 4 ส่วน + คำอธิบายถูกต้อง")
+
+
+def editor_core():
+    """ข้อความ JavaScript ของ editor-core (ฟังก์ชันล้วน ไม่แตะ DOM) จาก web/index.html"""
+    with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    a = html.index("/* editor-core:start")
+    b = html.index("/* editor-core:end */")
+    return html, html[a:b]
+
+
+def t_editor_limits(S):
+    """ตัวแก้ไขกราฟในหน้าเว็บใช้ขีดจำกัดเดียวกับเซิร์ฟเวอร์ และกลุ่มตัวอย่างยังครบ"""
+    problems = []
+    html, core = editor_core()
+    m = re.search(r"const GE_MAX_N = (\d+), GE_MAX_M = (\d+);", core)
+    if not m or (int(m.group(1)), int(m.group(2))) != (web.MAX_N, web.MAX_M):
+        problems.append("GE_MAX_N/GE_MAX_M ไม่ตรงกับ web.MAX_N/MAX_M: %s" % (m and m.groups()))
+    for need in ('"ข้อมูลเดิม"', '"ข้อมูลเพิ่มเติมสำหรับนำเสนอ"', 'id="gtRows"', 'id="gtLoad"', 'id="gtImp"'):
+        if need not in html:
+            problems.append("ขาด " + need)
+    if 'id="gtext"' in html:
+        problems.append("ยังมี textarea เดิม (gtext) เป็นช่องแก้ไขหลัก")
+    return verdict(problems, "editor-core ใช้ MAX_N=%d MAX_M=%d เท่าเซิร์ฟเวอร์ และมีโครงสร้างตัวแก้ไขครบ" % (web.MAX_N, web.MAX_M))
+
+
+def t_editor_parity(S):
+    """กฎตรวจสอบของตัวแก้ไข (JS) ตรงกับ parse_graph ของ backend: ผ่าน/ไม่ผ่าน, จำนวนเส้นที่ใช้, จำนวนที่ถูกข้าม
+    ต้องมี node ในเครื่อง ถ้าไม่มีจะข้ามกรณีนี้ (นับเป็นผ่านพร้อมระบุว่าข้าม) ไม่ใช้ node กับส่วนอื่นของโปรเจกต์"""
+    node = shutil.which("node")
+    if not node:
+        return "ข้าม: ไม่พบ node ในเครื่อง (ตรวจเทียบ editor-core กับ backend ไม่ได้)", True
+    from input_loader import parse_graph
+    _, core = editor_core()
+    rnd = random.Random(20240601)
+    ns = ["1", "2", "5", "5", "8", "30", "31", "0", "", "abc", "3.5", "-2", "+4", "007"]
+    ws = ["0", "1", "3", "7", "2.5", ".5", "5.", "1e2", "+4", "-0", "-1", "-0.5", "x", "", "1e999", "inf", "nan"]
+    cases = []
+    for _ in range(600):
+        n = rnd.choice(ns)
+        nn = int(n) if n.lstrip("+-").isdigit() and 1 <= int(n) <= 30 else 5
+        vs = [str(rnd.randrange(nn)) for _ in range(6)] + ["-1", str(nn), "", "abc", "1.5", "+2"]
+        rows = [[rnd.choice(vs), rnd.choice(vs), rnd.choice(ws)] for _ in range(rnd.randrange(0, 8))]
+        cases.append([n, rows])
+    script = ("const CORE = " + json.dumps(core) + ";\n"
+              "const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+              "const E = (new Function(CORE + '; return {geSerialize, geValidate};'))();\n"
+              "const out = cases.map(([n, rows]) => { const rs = rows.map((r, i) => ({id: i + 1, u: r[0], v: r[1], w: r[2]}));"
+              " const V = E.geValidate(n, rs); return {text: E.geSerialize(n, rs), valid: V.valid, used: V.used, skipped: V.skipped}; });\n"
+              "console.log(JSON.stringify(out));\n")
+    r = subprocess.run([node, "-e", script], input=json.dumps(cases), capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return "node ล้มเหลว: %s" % r.stderr[:200], False
+    problems, valid = [], 0
+    for c, o in zip(cases, json.loads(r.stdout)):
+        warnings = []
+        try:
+            n, adj, edges = parse_graph(o["text"].splitlines(), warnings, max_n=web.MAX_N, max_m=web.MAX_M)
+            ok = True
+        except GraphError:
+            ok = False
+        if ok != o["valid"]:
+            problems.append("ผ่าน/ไม่ผ่านต่างกัน %r client=%s server=%s" % (o["text"], o["valid"], ok))
+        elif ok:
+            valid += 1
+            if len(edges) != o["used"] or len(warnings) != o["skipped"]:
+                problems.append("จำนวนเส้น/ข้ามต่างกัน %r" % o["text"])
+    if valid < 30:
+        problems.append("กรณีที่ผ่านน้อยเกินไป (%d)" % valid)
+    return verdict(problems, "editor-core เทียบ backend %d กรณี (ผ่านทั้งคู่ %d)" % (len(cases), valid))
+
+
+def t_courier_semantics(S):
+    """RouteBite Courier: cursor derived only from the current trace event, checked against REAL backend traces.
+    Needs node (skipped with a note if absent). Expectations are written here independently of the page code."""
+    node = shutil.which("node")
+    if not node:
+        return "ข้าม: ไม่พบ node ในเครื่อง (ตรวจ cursorOf กับ trace จริงไม่ได้)", True
+    html, _ = editor_core()
+    a = html.index("/* courier-core:start")
+    b = html.index("/* courier-core:end */")
+    core = html[a:b]
+    traces = []
+    for smp in web.list_samples(16384):
+        if "bad_" in smp["name"]:
+            continue
+        n = int(smp["text"].split()[0])
+        for algo in web.ALGORITHMS:
+            body = {"graph_text": smp["text"], "algorithm": algo}
+            if algo != "kruskal":
+                body["start"] = 0
+            if algo == "dijkstra":
+                body["end"] = n - 1
+            try:
+                traces.append(web.run_request(body, {"trace_limit": web.TRACE_LIMIT, "max_n": web.MAX_N, "max_m": web.MAX_M}))
+            except web.ApiError:
+                pass
+    rnd = random.Random(77)
+    for _ in range(60):
+        n = rnd.randint(2, 10)
+        pairs = [(u, v) for u in range(n) for v in range(u + 1, n)]
+        es = rnd.sample(pairs, rnd.randint(0, min(len(pairs), 2 * n)))
+        text = "%d %d\n" % (n, len(es)) + "".join("%d %d %d\n" % (u, v, rnd.randint(0, 5)) for u, v in es)
+        for algo in web.ALGORITHMS:
+            body = {"graph_text": text, "algorithm": algo, "start": 0}
+            if algo == "dijkstra":
+                body["end"] = n - 1
+            traces.append(web.run_request(body, {"trace_limit": web.TRACE_LIMIT, "max_n": web.MAX_N, "max_m": web.MAX_M}))
+    script = ("const {cursorOf} = new Function(" + json.dumps(core) + " + '; return {cursorOf};')();\n"
+              "const traces = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+              "console.log(JSON.stringify(traces.map(tr => tr.steps.map((s, i) => cursorOf(tr, i)))));\n")
+    r = subprocess.run([node, "-e", script], input=json.dumps(traces), capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return "node ล้มเหลว: %s" % r.stderr[:200], False
+    problems, steps = [], 0
+    for tr, curs in zip(traces, json.loads(r.stdout)):
+        edge_set = {(min(e[0], e[1]), max(e[0], e[1])) for e in tr["edges"]}
+        for i, (ev, c) in enumerate(zip(tr["steps"], curs)):
+            steps += 1
+            f, t, a_, st = ev["focus"], ev["type"], tr["algo"], tr["params"].get("start")
+            if a_ == "dfs":
+                ex = ("vertex", st) if t == "init" else ("vertex", f["node"]) if t in ("visit", "skip") else ("none",)
+            elif a_ == "bfs":
+                ex = ("vertex", st) if t == "init" else ("vertex", f["node"]) if t == "dequeue" else ("vertex", f["from"]) if t == "discover" else ("none",)
+            elif a_ == "dijkstra":
+                ex = (("vertex", st) if t == "init" else ("vertex", f["node"]) if t in ("settle", "skip_stale", "stop")
+                      else ("vertex", f["from"]) if t == "relax" else ("none",))
+            elif a_ == "prim":
+                ex = ("vertex", st) if t == "init" else ("edge", f["edge"][0], f["edge"][1]) if t in ("add", "skip") else ("none",)
+            else:
+                ex = ("edge", f["edge"][0], f["edge"][1]) if t in ("accept", "reject") else ("none",)
+            if c["kind"] != ex[0]:
+                problems.append("%s step %d: kind %s != %s" % (a_, i + 1, c["kind"], ex[0]))
+            elif ex[0] == "vertex" and c["v"] != ex[1]:
+                problems.append("%s step %d: vertex %s != %s" % (a_, i + 1, c["v"], ex[1]))
+            elif ex[0] == "edge" and (sorted(c["e"]) != sorted(ex[1:]) or (min(c["e"]), max(c["e"])) not in edge_set):
+                problems.append("%s step %d: edge %s" % (a_, i + 1, c["e"]))
+    return verdict(problems, "courier: %d traces / %d steps, ตำแหน่งตรงกับ event ของ trace จริงทุก step" % (len(traces), steps))
+
+
+def t_production_constraints(S):
+    """ข้อกำหนดที่เจ้าของอนุมัติ: ฟอนต์ Option B ไม่มีไฟล์ฟอนต์/ลิงก์ภายนอก ไม่มีสกูตเตอร์ตัวที่สองบนรางเวลา และ Inspector เปิด/ปิดได้"""
+    problems = []
+    with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    if '.bname{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif' not in html:
+        problems.append("ชื่อแบรนด์ไม่ใช่ฟอนต์ Option B")
+    if "@font-face" in html or re.search(r"https?://(?!www\.w3\.org/2000/svg)", html):
+        problems.append("มี @font-face หรือลิงก์ภายนอก")
+    if re.search(r'class="scoot"|\.rail \.scoot', html) or 'class="stepdot"' not in html:
+        problems.append("รางเวลาต้องมีเฉพาะตัวบอก step กลาง ๆ (ห้ามมีสกูตเตอร์ตัวที่สอง)")
+    for need in ('data-sec="', 'aria-expanded="', 'aria-controls="exs-', "function placeCourier", "function placeLabels", "courier-core:start", 'id="capA"', 'id="capB"'):
+        if need not in html:
+            problems.append("ขาด " + need)
+    if re.search(r"ต้นแบบ|prototype|__TRACES|__SAMPLES", html, re.I):
+        problems.append("ยังมีร่องรอยของ prototype ใน production")
+    return verdict(problems, "production: ฟอนต์ Option B, ไม่มีไฟล์ฟอนต์/ลิงก์ภายนอก, รางเวลาไม่มีสกูตเตอร์, Inspector เปิด/ปิดได้")
 
 
 def t_prim_kruskal_events(S):
@@ -749,6 +942,11 @@ def main():
             ("W13", "make_collector", "หยุดสร้างที่ limit+1", t_collector),
             ("W14", "กราฟใหญ่สุด", "ไม่เกิน TRACE_LIMIT", t_largest),
             ("W15", "test4/kruskal_cycle", "event เฉพาะกรณี", t_prim_kruskal_events),
+            ("W25", "ตัวแก้ไขกราฟ", "ขีดจำกัด/โครงสร้าง", t_editor_limits),
+            ("W26", "ตัวแก้ไขกราฟ", "กฎเทียบ backend", t_editor_parity),
+            ("W27", "RouteBite Courier", "ตำแหน่งตรงกับ trace", t_courier_semantics),
+            ("W28", "production", "ข้อกำหนดที่อนุมัติ", t_production_constraints),
+            ("W24", "pres07", "Prim ต้นไม้ / Kruskal Forest", t_pres07_forest),
             ("W16", "monkeypatch", "500 ไม่รั่วข้อมูล", t_internal_error),
             ("W17", "ทุกคำตอบ", "security headers", t_security_headers),
             ("W22", "ข้อผิดพลาด", "message_en / reason / line", t_english_errors),
