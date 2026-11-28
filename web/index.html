@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS113 food-delivery route planner</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ground:#EEF2F0; --ink:#1E2B33; --ink-2:#3F505A; --blue:#2B7A9B; --brown:#A0703B;
+  --green:#CFE3C8; --red:#D4281E; --rule:#7B8A91; --hair:rgba(30,43,51,.28);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{background:#DCE3E0}
+body{margin:0;font:20px/1.4 var(--sans);color:var(--ink);background:#DCE3E0;accent-color:var(--blue);caret-color:var(--blue)}
+::selection{background:var(--blue);color:#fff}
+*{scrollbar-color:var(--rule) var(--ground)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button,input,select,textarea,summary{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.stage{padding:10px 16px 16px}
+@media (max-width:560px){.stage{padding:6px 6px 10px}}
+
+/* ---- the sheet ---- */
+.frame{container-type:inline-size;margin:0 auto;width:min(100%,1600px);background:var(--ground);border:1px solid var(--ink)}
+.sheet{display:flex;flex-direction:column;min-height:760px}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--ink)}
+.topbar h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
+.topbar .pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:100%}
+select{max-width:100%}
+select,input[type=number],textarea{border:1px solid var(--ink);background:#F7F9F8;border-radius:0;padding:4px 8px;min-height:40px}
+input[type=number]{width:5.5em;font-family:var(--mono)}
+input[aria-invalid="true"]{border:3px solid var(--ink);padding:2px 6px;background:#F3EBDD}
+textarea{width:100%;font-family:var(--mono);font-size:20px;line-height:1.35;resize:vertical}
+button{border:1px solid var(--ink);background:var(--ground);border-radius:0;padding:4px 16px;min-height:44px;cursor:pointer}
+button:not(.primary):hover:not(:disabled):not([aria-disabled="true"]){background:var(--green)}
+button:disabled,button[aria-disabled="true"]{color:var(--ink-2);border-color:var(--rule);cursor:not-allowed;opacity:.62}
+button.primary{background:var(--ink);color:var(--ground);font-weight:700}
+button.primary:hover:not(:disabled):not([aria-disabled="true"]){background:var(--blue)}
+button.primary:disabled,button.primary[aria-disabled="true"]{background:transparent;color:var(--ink-2)}
+section.gt{border-bottom:1px solid var(--hair);padding:10px 20px}
+section.gt[hidden]{display:none}
+section.gt .body{display:grid;gap:10px}
+section.gt .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+.tabs{display:flex;gap:0;padding:0 20px;border-bottom:1px solid var(--ink);overflow-x:auto}
+.tabs button:focus-visible{outline-offset:-3px}
+.tabs button{border:0;border-bottom:4px solid transparent;background:transparent;min-height:52px;padding:4px 20px;font-weight:600;white-space:nowrap}
+.tabs button:hover{background:var(--green)}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--ink);background:transparent;font-weight:700}
+.params{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--hair);min-height:62px}
+.params label{display:flex;gap:10px;align-items:center}
+.params .fld{display:inline-flex;gap:10px;align-items:center}
+.params .rng{color:var(--ink-2);font-family:var(--mono);font-size:20px;white-space:nowrap}
+.params .none{color:var(--ink-2)}
+.banner{margin:0;padding:10px 20px;border-bottom:3px solid var(--brown);background:#F3EBDD;color:var(--ink);font-weight:600}
+.banner[hidden]{display:none}
+.warns{margin:0;padding:8px 20px;border-bottom:1px solid var(--hair);color:var(--ink-2)}
+.warns[hidden]{display:none}
+
+.main{display:grid;grid-template-columns:minmax(var(--need,0px),3fr) minmax(420px,2fr);flex:1;min-height:0}
+.main.stack{display:flex;flex-direction:column;gap:10px}
+.main.stack .side{display:contents}
+.main.stack .side>*{order:3;margin-left:20px;margin-right:20px}
+.main.stack .gcol{order:0;border-right:0;border-bottom:1px solid var(--ink)}
+.main.stack .canvas{max-height:max(260px,calc(100vh - 600px))} /* ends above the sticky playback bar when the page is at the top */
+.main.stack .side>.caption{order:1;margin-top:12px}
+.main.stack .side>.result{order:2}
+.gcol{border-right:1px solid var(--ink);min-width:0;display:flex;flex-direction:column}
+.canvas{overflow:auto;padding:4px 8px;display:flex;flex-direction:column;flex:1 1 auto}
+.canvas svg{display:block;width:100%;height:auto}
+.canvas>*{flex:none}
+.empty{padding:40px 20px;color:var(--ink-2)}
+.scrollhint{margin:4px 4px 8px;color:var(--ink-2);font-size:20px}
+.legend{margin:4px 8px 0;font-size:20px;font-family:var(--mono)}
+.canvas:focus-visible{outline-offset:-3px}
+.scrollhint{margin:2px 8px 6px}
+.dhint{margin:4px 8px 0;font-size:20px;color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.canvas{position:relative}
+.scrollhint[hidden]{display:none}
+.side{padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.caption{margin:0;font-size:28px;line-height:1.25;font-weight:700;min-height:2.5em}
+.result{margin:0;padding:8px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
+.result b{font-weight:700}
+.result .red{color:var(--red);font-weight:700}
+.side h2{margin:6px 0 4px;font-size:20px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:20px/1.2 var(--mono);font-variant-numeric:tabular-nums;border:1px solid var(--ink);padding:3px 8px;background:#F7F9F8;white-space:nowrap}
+.chips.q{min-height:2.5em;align-content:flex-start}
+.chip.wrap{white-space:normal;overflow-wrap:anywhere}
+.chip.cur{border-width:3px;padding:1px 6px}
+.chip.dash{border-style:dashed;border-color:var(--brown);border-width:2px;padding:2px 7px}
+.chip.ok{background:var(--green)}
+.chip.no{border-style:dashed;text-decoration:line-through}
+.muted{color:var(--ink-2)}
+.scroll{max-height:300px;overflow:auto;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+table{border-collapse:collapse;width:100%;font-size:20px}
+th,td{text-align:left;padding:2px 10px 2px 0;border-bottom:1px solid var(--hair);white-space:nowrap}
+th{font-weight:700;position:sticky;top:0;background:var(--ground)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.cur td{background:var(--green);font-weight:700}
+tr.path td{color:var(--red);font-weight:700}
+.stripwrap{overflow-x:auto;border-top:1px solid var(--hair)}
+.stripwrap svg{display:block}
+.band{border-top:1px solid var(--ink);padding:8px 0 4px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.band .lbl{font-weight:700}
+
+.bottom{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 20px;border-top:1px solid var(--ink);background:var(--ground)}
+.bottom .count{margin-left:auto;font-family:var(--mono)}
+
+/* canvas text */
+.vname{font:700 22px var(--sans);text-anchor:middle;fill:var(--ink)}
+.vdist{font:22px var(--mono);text-anchor:middle;fill:var(--ink)}
+.vtag{font:700 22px var(--sans);text-anchor:middle;fill:var(--ink)}
+.wlab{font:22px var(--mono);text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:var(--ground);stroke-width:7px;stroke-linejoin:round}
+.mk{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.mk text{font:700 20px var(--sans);text-anchor:middle;fill:var(--ink)}
+.tk{font:20px var(--mono);text-anchor:middle;fill:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.mk{transition:none}}
+
+@container (max-width:900px){
+  .caption{min-height:0}
+  .bottom .count{margin-left:0;flex-basis:100%}
+}
+@container (max-width:520px){
+  th,td{padding-right:6px}td:nth-child(3){white-space:normal}
+  .scroll{max-height:none;overflow:visible}
+  .tabs button{flex:1 1 auto;padding:4px 6px}
+  .topbar .pick{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.topbar .pick label{grid-area:1/1}.topbar .pick button{grid-area:1/2}.topbar .pick select{grid-area:2/1/3/3;min-width:0;width:100%}
+  .params{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;min-height:0}
+  .params label{display:grid;gap:4px}.params input[type=number]{width:100%}
+  .params .none{grid-column:1 / -1}
+  .params label{min-width:0}.params .fld{display:flex}.params input[type=number]{flex:1 1 auto;min-width:0;width:auto}
+  .bottom{gap:8px}
+  .bottom button{flex:1 1 0;min-width:0;padding:4px 6px}
+  .topbar,.params,.side,.bottom,section.gt,.tabs{padding-left:12px;padding-right:12px}
+  .topbar h1{font-size:20px}
+  .caption{font-size:26px}
+}
+</style>
+</head>
+<body>
+<main class="stage">
+<div class="frame" id="frame">
+<div class="sheet">
+  <header class="topbar">
+    <h1>CSS113 food-delivery route planner</h1>
+    <div class="pick">
+      <label for="sample">Sample graph</label>
+      <select id="sample"></select>
+      <button type="button" id="gtBtn" aria-expanded="false" aria-controls="gtbox">Edit graph text</button>
+    </div>
+  </header>
+  <section class="gt" id="gtbox" hidden>
+    <div class="body">
+      <label for="gtext">Graph text: <span class="mono">N M</span> on the first line, then one <span class="mono">u v w</span> edge per line</label>
+      <textarea id="gtext" rows="6" spellcheck="false"></textarea>
+      <div class="row"><button type="button" id="apply">Load graph text</button><span class="muted">The page sends this text to the server unchanged; it never parses it.</span></div>
+    </div>
+  </section>
+  <div class="tabs" role="tablist" aria-label="Algorithm" id="tabs"></div>
+  <div class="params" id="params"></div>
+  <p class="banner" id="banner" role="alert" hidden></p>
+  <p class="warns" id="warns" hidden></p>
+  <div class="main" id="main" role="tabpanel">
+    <div class="gcol" id="gcol"><div id="cnotes"></div><div class="canvas" id="canvas" tabindex="0" role="region" aria-label="Graph, scrolls in both directions"></div><div id="chint"></div></div>
+    <div class="side" id="side"></div>
+  </div>
+  <footer class="bottom">
+    <button type="button" id="bBack">Back</button>
+    <button type="button" id="bPlay">Play</button>
+    <button type="button" id="bNext" class="primary">Next</button>
+    <button type="button" id="bRestart">Restart</button>
+    <span class="count" id="count" aria-live="polite"></span>
+    <p class="sr" id="live" role="status" aria-live="polite"></p>
+  </footer>
+</div>
+</div>
+</main>
+
+<script>
+"use strict";
+/* ---------------- fixed grid layout and deterministic edge routing ---------------- */
+const G = { PX: 140, PY: 132, PADX: 20, PADY: 70, R: 34, CLR: 42, MAXCOL: 6 };
+const layoutCache = new Map();
+function gridLayout(n) {
+  const cols = Math.min(n, G.MAXCOL), rows = Math.ceil(n / G.MAXCOL), pos = [];
+  for (let i = 0; i < n; i++) pos.push({ x: G.PADX + (i % G.MAXCOL) * G.PX + G.PX / 2, y: G.PADY + Math.floor(i / G.MAXCOL) * G.PY + 66 });
+  return { cols, rows, pos, w: cols * G.PX + 2 * G.PADX, h: rows * G.PY + 2 * G.PADY };
+}
+const LT = [0.5]; for (let k = 1; k <= 10; k++) LT.push(0.5 - 0.04 * k, 0.5 + 0.04 * k); // label positions along the edge, nearest the middle first
+function rectHitsCircle(r, c, rad) { const dx = Math.max(r.x0 - c.x, 0, c.x - r.x1), dy = Math.max(r.y0 - c.y, 0, c.y - r.y1); return dx * dx + dy * dy < rad * rad; }
+const rectsOverlap = (a, b, pad) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
+
+/* ---------- deterministic edge routing on the fixed grid ----------
+   Every route is a dense list of sample points plus an SVG path string. Candidates for one edge are tried in a fixed order
+   (straight, quadratic arcs, cubic corridor curves, then rounded "channel" routes that run in the gaps between rows and
+   columns with lane offsets). A route is rejected if it comes within CLR of a non-end vertex, leaves the sheet, or runs
+   along (within 10px and within 30 degrees of) an already placed edge. Pass 1 places edges in input order; up to three
+   rip-up passes then re-route every edge that still touches a vertex or follows another, against all other edges. */
+const STEP = 6, CELLSZ = 8, RC = 22;
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function lineSamples(a, b) { const n = Math.max(1, Math.ceil(dist(a, b) / STEP)), o = []; for (let i = 0; i <= n; i++) o.push(lerp(a, b, i / n)); return o; }
+function quadSamples(a, c, b) { const n = Math.max(2, Math.ceil((dist(a, c) + dist(c, b)) / STEP)), o = []; for (let i = 0; i <= n; i++) { const t = i / n, s = 1 - t; o.push({ x: s * s * a.x + 2 * s * t * c.x + t * t * b.x, y: s * s * a.y + 2 * s * t * c.y + t * t * b.y }); } return o; }
+function cubSamples(A, c1, c2, B) { const n = Math.max(4, Math.ceil((dist(A, c1) + dist(c1, c2) + dist(c2, B)) / STEP)), o = []; for (let i = 0; i <= n; i++) { const t = i / n, s = 1 - t, a = s * s * s, b = 3 * s * s * t, c = 3 * s * t * t, d = t * t * t; o.push({ x: a * A.x + b * c1.x + c * c2.x + d * B.x, y: a * A.y + b * c1.y + c * c2.y + d * B.y }); } return o; }
+const f1 = v => Math.round(v * 10) / 10;
+function straightRoute(A, B, k) { return { k, d: "M" + f1(A.x) + " " + f1(A.y) + "L" + f1(B.x) + " " + f1(B.y), pts: lineSamples(A, B), straight: true }; }
+function cubicRoute(A, c1, c2, B, k) { return { k, d: "M" + f1(A.x) + " " + f1(A.y) + "C" + f1(c1.x) + " " + f1(c1.y) + " " + f1(c2.x) + " " + f1(c2.y) + " " + f1(B.x) + " " + f1(B.y), pts: cubSamples(A, c1, c2, B) }; }
+function polyRoute(P0, k) {
+  const P = []; for (const p of P0) if (!P.length || dist(P[P.length - 1], p) > 0.5) P.push(p);
+  for (let i = P.length - 2; i > 0; i--) { const a = P[i - 1], b = P[i], c = P[i + 1]; if (Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) < 1e-6) P.splice(i, 1); } // drop collinear middles
+  let d = "M" + f1(P[0].x) + " " + f1(P[0].y), pts = [], cur = P[0];
+  for (let i = 1; i < P.length - 1; i++) {
+    const p = P[i], q = P[i - 1], r = P[i + 1], l1 = dist(q, p), l2 = dist(p, r), rr = Math.min(RC, l1 / 2, l2 / 2);
+    const a = lerp(p, q, rr / l1), b = lerp(p, r, rr / l2);
+    d += "L" + f1(a.x) + " " + f1(a.y) + "Q" + f1(p.x) + " " + f1(p.y) + " " + f1(b.x) + " " + f1(b.y);
+    pts = pts.concat(lineSamples(cur, a), quadSamples(a, p, b)); cur = b;
+  }
+  const L = P[P.length - 1]; d += "L" + f1(L.x) + " " + f1(L.y); pts = pts.concat(lineSamples(cur, L));
+  return { k, d, pts };
+}
+function candidatesFor(A, B, g) {
+  const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, M = lerp(A, B, 0.5), out = [];
+  const quad = c => { const C = { x: M.x + nx * c, y: M.y + ny * c }; return cubicRoute(A, lerp(A, C, 2 / 3), lerp(B, C, 2 / 3), B, "q" + c); };
+  out.push(straightRoute(A, B, "s"));
+  [90, -90, 130, -130, 170, -170].forEach(c => out.push(quad(c)));
+  const sg = [[1, 1], [-1, -1], [1, -1], [-1, 1]];
+  [60, 72, 84, 96, 110, 126, 142].forEach(h => sg.forEach(([a, b]) => out.push(cubicRoute(A, { x: A.x, y: A.y + a * h }, { x: B.x, y: B.y + b * h }, B, "v" + h))));
+  [70, 84, 98, 114, 132, 152].forEach(h => sg.forEach(([a, b]) => out.push(cubicRoute(A, { x: A.x + a * h, y: A.y }, { x: B.x + b * h, y: B.y }, B, "h" + h))));
+  // channel routes: out of A into the gap above or below its row, along gaps and columns' gutters, into B from a gap
+  const xs = g.chX.slice().sort((p, q) => Math.abs(p - M.x) - Math.abs(q - M.x)).slice(0, 4);
+  const LANES = [0, 8, -8, 16, -16, 24, -24]; // 8px apart, inside the 24px band that keeps 42px from every vertex
+  for (const la of LANES) for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+    const yA = A.y + sa * 66 + la, yB = B.y + sb * 66 + la;
+    if (yA < 10 || yB < 10 || yA > g.h - 10 || yB > g.h - 10) continue;
+    if (Math.abs(yA - yB) < 1) { out.push(polyRoute([A, { x: A.x, y: yA }, { x: B.x, y: yB }, B], "u" + la)); continue; }
+    for (const xv of xs) for (const lx of [la].concat(LANES.filter(l => l !== la))) out.push(polyRoute([A, { x: A.x, y: yA }, { x: xv + lx, y: yA }, { x: xv + lx, y: yB }, { x: B.x, y: yB }, B], "z" + la));
+  }
+  [215, -215, 260, -260].forEach(c => out.push(quad(c)));
+  return out;
+}
+
+function routeGraph(n, edges) {
+  const key = n + "|" + edges.map(e => e.join(",")).join(";");
+  if (layoutCache.has(key)) return layoutCache.get(key);
+  const g = gridLayout(n), E = [], hash = new Map();
+  g.chX = [G.PADX]; for (let c = 0; c < g.cols; c++) g.chX.push(G.PADX + c * G.PX + G.PX); // gutters between columns and at the two sides
+  const ck = (x, y) => Math.floor(x / CELLSZ) + "," + Math.floor(y / CELLSZ);
+  const tangents = pts => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { tx: (b.x - a.x) / l, ty: (b.y - a.y) / l }; });
+  const add = e => { e.pts.forEach((p, i) => { const k = ck(p.x, p.y); if (!hash.has(k)) hash.set(k, []); hash.get(k).push({ x: p.x, y: p.y, tx: e.tan[i].tx, ty: e.tan[i].ty, id: e.idx }); }); };
+  const remove = e => { for (const p of e.pts) { const k = ck(p.x, p.y), l = hash.get(k); if (l) hash.set(k, l.filter(q => q.id !== e.idx)); } };
+  // returns {bad, follow} for a candidate; follow = samples running along another edge (close and nearly parallel)
+  const evaluate = (r, u, v, A, B, id, limit) => {
+    const tan = tangents(r.pts); let bad = 0, follow = 0, cut = false;
+    r.pts.forEach((p, i) => {
+      if (cut || dist(p, A) < G.R + 12 || dist(p, B) < G.R + 12) return;
+      if (bad * 30 + follow >= limit) { cut = true; return; }
+      for (let k = 0; k < n; k++) if (k !== u && k !== v && dist(p, g.pos[k]) < G.CLR) { bad++; break; }
+      if (p.x < 8 || p.y < 8 || p.x > g.w - 8 || p.y > g.h - 8) bad++;
+      const cx = Math.floor(p.x / CELLSZ), cy = Math.floor(p.y / CELLSZ); let hit = false;
+      for (let a = -1; a <= 1 && !hit; a++) for (let b = -1; b <= 1 && !hit; b++) { const l = hash.get((cx + a) + "," + (cy + b)); if (l) for (const q of l) if (q.id !== id && Math.abs(p.x - q.x) < CELLSZ && Math.abs(p.y - q.y) < CELLSZ && Math.abs(tan[i].tx * q.ty - tan[i].ty * q.tx) < 0.5) { hit = true; break; } }
+      if (hit) follow++;
+    });
+    return { bad, follow, tan, score: cut ? Infinity : bad * 30 + follow + r.pts.length * 0.002 };
+  };
+  const choose = (e) => {
+    const A = g.pos[e.u], B = g.pos[e.v]; let best = null;
+    for (const r of candidatesFor(A, B, g)) {
+      const ev = evaluate(r, e.u, e.v, A, B, e.idx, best ? best.ev.score : Infinity);
+      if (!best || ev.score < best.ev.score) best = { r, ev };
+      if (ev.bad === 0 && ev.follow === 0) break;
+    }
+    e.route = best.r; e.pts = best.r.pts; e.tan = best.ev.tan; e.bad = best.ev.bad; e.follow = best.ev.follow; e.d = best.r.d; e.rk = best.r.k;
+    add(e);
+  };
+  edges.forEach(([u0, v0, w], idx) => { const e = { u: Math.min(u0, v0), v: Math.max(u0, v0), w, idx, A: g.pos[Math.min(u0, v0)], B: g.pos[Math.max(u0, v0)] }; E.push(e); choose(e); });
+  let passes = 1;
+  for (let p = 0; p < 3; p++) {
+    const todo = E.filter(e => e.bad > 0 || e.follow > 0); if (!todo.length) break; passes++;
+    for (const e of todo) { remove(e); choose(e); }
+  }
+  const ptAt = (e, t) => e.pts[Math.max(0, Math.min(e.pts.length - 1, Math.round(t * (e.pts.length - 1))))];
+  const stats = { straight: 0, curved: 0, channel: 0, touching: 0, following: 0, crossings: 0, passes, labelsMoved: 0, labelsBeside: 0, labelsHard: 0, labelsCovered: 0, tagZone: 0 };
+  for (const e of E) { if (e.route.straight) stats.straight++; else stats.curved++; if (/^[uz]/.test(e.rk)) stats.channel++; if (e.bad > 0) stats.touching++; if (e.follow > 3) stats.following++; }
+  // crossings: edge pairs whose routes cross at a clear angle (informational; crossings are normal in a dense graph)
+  for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
+    if (E[i].u === E[j].u || E[i].u === E[j].v || E[i].v === E[j].u || E[i].v === E[j].v) continue;
+    let hit = false; for (const p of E[i].pts) { const cx = Math.floor(p.x / CELLSZ), cy = Math.floor(p.y / CELLSZ); const l = hash.get(cx + "," + cy); if (l && l.some(q => q.id === E[j].idx && Math.abs(p.x - q.x) < 4 && Math.abs(p.y - q.y) < 4)) { hit = true; break; } }
+    if (hit) stats.crossings++;
+  }
+  // 'current' tag anchors: above the vertex, or below it when that side is less crowded
+  const TAGW = 94, tagBox = (v, side) => side < 0 ? { x0: g.pos[v].x - TAGW / 2, x1: g.pos[v].x + TAGW / 2, y0: g.pos[v].y - G.R - 31, y1: g.pos[v].y - G.R - 5 } : { x0: g.pos[v].x - TAGW / 2, x1: g.pos[v].x + TAGW / 2, y0: g.pos[v].y + G.R + 5, y1: g.pos[v].y + G.R + 31 };
+  const inBox = (b, p) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1;
+  const tags = [];
+  for (let v = 0; v < n; v++) {
+    const cnt = side => { let c = 0; for (const e of E) for (const p of e.pts) if (inBox(tagBox(v, side), p)) c++; return c; };
+    const up = cnt(-1), dn = cnt(1), side = dn < up ? 1 : -1, b = tagBox(v, side);
+    tags.push({ side, box: b, x: g.pos[v].x, y: side < 0 ? g.pos[v].y - G.R - 11 : g.pos[v].y + G.R + 25 });
+  }
+  const boxes = new Map(); // edge index -> weight label box
+  const hardOf = (box, self) => { let h = 0; for (let k = 0; k < n; k++) { if (rectHitsCircle(box, g.pos[k], G.R + 6)) h++; if (rectsOverlap(box, tags[k].box, 2)) h++; } for (const [id, b] of boxes) if (id !== self && box.x0 < b.x1 + 12 && b.x0 < box.x1 + 12 && box.y0 < b.y1 + 3 && b.y0 < box.y1 + 3) h++; if (box.x0 < 4 || box.y0 < 4 || box.x1 > g.w - 4 || box.y1 > g.h - 4) h++; return h; }; // labels keep a 12px horizontal gap from each other so neighbouring digits never read as one number
+  const softOf = (e, box) => { let sft = 0; for (const o of E) if (o !== e) for (const q of o.pts) if (inBox(box, q)) { sft++; break; } return sft; };
+  const boxFor = (e, p) => { const wd = String(e.w).length * 13.4 + 14; return { x0: p.x - wd / 2, x1: p.x + wd / 2, y0: p.y - 16, y1: p.y + 16 }; };
+  const beside = (e, t, off) => { const p0 = ptAt(e, t), p1 = ptAt(e, Math.min(1, t + 0.02)), q0 = ptAt(e, Math.max(0, t - 0.02)), tx = p1.x - q0.x, ty = p1.y - q0.y, tl = Math.hypot(tx, ty) || 1; return { x: p0.x - ty / tl * off, y: p0.y + tx / tl * off }; };
+  for (const e of E) {                                   // pass 1: nearest the middle of the edge, then beside it
+    let pick = null;
+    for (const t of LT) { const p = ptAt(e, t), box = boxFor(e, p), hard = hardOf(box, e.idx), soft = softOf(e, box), sc = hard * 100 + soft; if (!pick || sc < pick.sc) pick = { t, p, box, hard, soft, sc }; if (hard === 0 && soft === 0) break; }
+    if (pick.hard > 0 || pick.soft > 1) {
+      outer: for (const off of [24, -24, 38, -38, 54, -54]) for (const t of LT) { const p = beside(e, t, off), box = boxFor(e, p); if (hardOf(box, e.idx) === 0 && (pick.hard > 0 || softOf(e, box) < pick.soft)) { pick = { t, p, box, hard: 0, soft: 0, sc: 0, beside: true }; break outer; } }
+    }
+    e.label = { x: pick.p.x, y: pick.p.y, t: pick.t, beside: !!pick.beside }; boxes.set(e.idx, pick.box);
+  }
+  const WIDE = []; for (let k = 1; k <= 46; k++) { for (const t of [0.5 - 0.01 * k, 0.5 + 0.01 * k]) if (t > 0.05 && t < 0.95) WIDE.push(t); }
+  for (let pass = 0; pass < 8; pass++) {                 // repair: re-place any label that still collides, over every position on and beside its edge
+    let fixed = false;
+    for (const e of E) {
+      if (hardOf(boxes.get(e.idx), e.idx) === 0) continue;
+      let found = null;
+      outer2: for (const off of [0, 24, -24, 38, -38, 54, -54]) for (const t of WIDE) { const p = off ? beside(e, t, off) : ptAt(e, t), box = boxFor(e, p); if (hardOf(box, e.idx) === 0) { found = { t, p, box, beside: off !== 0 }; break outer2; } }
+      if (!found) { // no free spot: take the position with the fewest collisions if that beats the current one, so neighbours can then settle
+        let cur = hardOf(boxes.get(e.idx), e.idx), bestH = cur;
+        for (const off of [0, 24, -24, 38, -38, 54, -54]) for (const t of WIDE) { const p = off ? beside(e, t, off) : ptAt(e, t), box = boxFor(e, p), hh = hardOf(box, e.idx); if (hh < bestH) { bestH = hh; found = { t, p, box, beside: off !== 0 }; } }
+      }
+      if (found) { e.label = { x: found.p.x, y: found.p.y, t: found.t, beside: found.beside }; boxes.set(e.idx, found.box); fixed = true; }
+    }
+    if (!fixed) break;
+  }
+  for (const e of E) {
+    const box = boxes.get(e.idx);
+    if (e.label.t !== 0.5 || e.label.beside) stats.labelsMoved++; if (e.label.beside) stats.labelsBeside++; if (hardOf(box, e.idx) > 0) stats.labelsHard++;
+    { let cov = false; for (let k = 0; k < n; k++) if (rectHitsCircle(box, g.pos[k], G.R) || rectsOverlap(box, tags[k].box, 0)) cov = true; for (const [id, b2] of boxes) if (id !== e.idx && rectsOverlap(box, b2, 0)) cov = true; if (cov) stats.labelsCovered++; } // covered = actually overlapped by a vertex, a tag zone or another label
+    for (let k = 0; k < n; k++) if (rectsOverlap(box, tags[k].box, 0)) stats.tagZone++;
+    let cx = null;
+    for (const t of [0.5, 0.35, 0.65, 0.25, 0.75, 0.2, 0.8]) { const p = ptAt(e, t); if (dist(p, e.label) < 34) continue; let ok = true; for (let k = 0; k < n; k++) if (dist(p, g.pos[k]) < G.R + 14) { ok = false; break; } if (ok) { cx = p; break; } }
+    e.cross = cx || ptAt(e, 0.5);
+  }
+  let y0 = Infinity, y1 = -Infinity; const upd = (a, b) => { if (a < y0) y0 = a; if (b > y1) y1 = b; };
+  for (const e of E) { for (const q of e.pts) upd(q.y - 3, q.y + 3); const bb = boxes.get(e.idx); upd(bb.y0, bb.y1); }
+  for (let k = 0; k < n; k++) { upd(g.pos[k].y - G.R - 4, g.pos[k].y + G.R + 4); upd(tags[k].box.y0, tags[k].box.y1); }
+  g.vy0 = Math.max(0, Math.floor(y0 - 10)); g.vh = Math.min(g.h, Math.ceil(y1 + 10)) - g.vy0; // crop empty margins above and below; vertex positions are untouched
+  const out = { g, E, stats, tags, byPair: new Map(E.map(e => [e.u + "-" + e.v, e])) };
+  layoutCache.set(key, out); return out;
+}
+
+/* ---------------- UI state ---------------- */
+const $ = id => document.getElementById(id);
+const ALGOS = [["dfs", "DFS"], ["bfs", "BFS"], ["dijkstra", "Dijkstra"], ["prim", "Prim"], ["kruskal", "Kruskal"]];
+const S = { sample: "", text: "", algo: "dijkstra", start: 0, end: 4, n: null, trace: null, step: 0, playing: false, timer: null, traceId: 0, error: null, vertexError: false, req: 0, loading: false, lastGood: null, keptRun: false };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pairKey = (a, b) => Math.min(a, b) + "-" + Math.max(a, b);
+
+async function api(body) { // POST /api/run; resolves {ok, data} or {ok:false, err} with the backend's code, message_en, reason and line
+  let res;
+  try { res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (e) { return { ok: false, err: { status: 0, code: "network", message_en: "Could not reach the server. Check that it is running, then try again.", reason: null, line: null } }; }
+  let data = null; try { data = await res.json(); } catch (e) { /* not JSON */ }
+  if (res.ok && data) return { ok: true, data };
+  return { ok: false, err: { status: res.status, code: (data && data.code) || "http_" + res.status, message_en: (data && data.message_en) || "Request failed (HTTP " + res.status + ")", reason: (data && data.reason) || null, line: data && data.line != null ? data.line : null } };
+}
+const bodyFor = text => { const b = { graph_text: text, algorithm: S.algo }; if (S.algo !== "kruskal") b.start = S.start; if (S.algo === "dijkstra") b.end = S.end; return b; };
+const isVertexErr = e => e.code === "invalid_vertex" || (e.code === "bad_request" && /'(start|end)'/.test(e.message_en));
+function reconcile(n) { // fallbacks from the Owner decision: Start -> 0; Destination keeps previous value if valid, else N-1
+  S.n = n;
+  if (!(Number.isInteger(S.start) && S.start >= 0 && S.start < n)) S.start = 0;
+  if (!(Number.isInteger(S.end) && S.end >= 0 && S.end < n)) S.end = n - 1;
+}
+async function refresh(graphChanged) {
+  stop(); const my = ++S.req, text = S.text, algo = S.algo;   // my: only the newest request may change state
+  S.trace = null; S.loading = true; S.error = null; S.vertexError = false; if (graphChanged) S.n = null; // never show a result for an old graph or old parameters
+  render();
+  let r = await api(bodyFor(text)); if (my !== S.req) return;
+  if (!r.ok && graphChanged && isVertexErr(r.err)) { // error responses carry no n: probe with start=end=0 on THIS graph to learn it
+    const probe = await api({ graph_text: text, algorithm: algo, start: 0, end: 0 }); if (my !== S.req) return;
+    if (probe.ok) { reconcile(probe.data.n); r = await api(bodyFor(text)); if (my !== S.req) return; }
+  }
+  S.loading = false;
+  if (r.ok) { reconcile(r.data.n); S.trace = Object.assign({ id: ++S.traceId }, r.data); S.step = 0; S.lastGood = { text, algo, trace: S.trace }; }
+  else {
+    S.error = r.err; S.vertexError = isVertexErr(r.err);
+    const which = /'(start|end)'/.exec(r.err.message_en); if (which) S.vertexBad = which[1];
+    if (S.vertexError && S.lastGood && S.lastGood.text === text && S.lastGood.algo === algo) { S.trace = S.lastGood.trace; S.step = 0; S.keptRun = true; } else S.keptRun = false;
+  }
+  render();
+}
+
+/* ---------------- views derived from trace events (read-only) ---------------- */
+function isExhaustive(tr) { return !tr.steps.some(s => s.type === "stop"); }
+function viewOf(tr, i) {
+  const ev = tr.steps[i], st = ev.state, f = ev.focus, n = tr.n, algo = tr.algo;
+  const V = Array.from({ length: n }, () => ({ s: "none", res: false, tag: false, d: null })), Ed = new Map();
+  const setE = (a, b, s) => { const k = pairKey(a, b), r = { none: 0, frontier: 1, tree: 2, active: 3, result: 4, rejected: 5 }; if (!Ed.has(k) || r[s] >= r[Ed.get(k)]) Ed.set(k, s); };
+  const done = ev.type === "done";
+  if (algo === "dfs" || algo === "bfs") {
+    st.visited.forEach(v => V[v].s = "visited");
+    (algo === "dfs" ? st.stack.map(a => a[0]) : st.queue).forEach(v => { if (V[v].s === "none") V[v].s = "frontier"; });
+    st.tree_edges.forEach(e => setE(e[0], e[1], "tree"));
+    if (f.node !== undefined) { V[f.node].tag = true; }
+    if (algo === "dfs" && f.tree_edge) setE(f.tree_edge[0], f.tree_edge[1], "active");
+    if (algo === "bfs" && ev.type === "discover") setE(f.from, f.node, "active");
+  } else if (algo === "dijkstra") {
+    st.dist.forEach((d, v) => { V[v].d = d; if (d !== null) V[v].s = "frontier"; });
+    st.settled.forEach(v => V[v].s = "settled");
+    st.parent.forEach((p, v) => { if (p !== null && st.settled.includes(v)) setE(p, v, "tree"); });
+    if (f.node !== undefined) V[f.node].tag = true;
+    if (ev.type === "relax") { V[f.from].tag = true; setE(f.from, f.to, "active"); }
+    if (done && ev.result.path.length) { ev.result.path.forEach(v => V[v].res = true); for (let k = 1; k < ev.result.path.length; k++) setE(ev.result.path[k - 1], ev.result.path[k], "result"); }
+  } else if (algo === "prim") {
+    st.in_tree.forEach(v => V[v].s = "settled");
+    if (!done) st.heap.forEach(([w, u, v]) => { if (V[v].s === "none") V[v].s = "frontier"; setE(u, v, "frontier"); });
+    st.mst.forEach(e => setE(e[0], e[1], "tree"));
+    if (ev.type === "add") { setE(f.edge[0], f.edge[1], "active"); V[f.edge[1]].tag = true; }
+    if (ev.type === "init") V[tr.params.start].tag = true;
+    if (ev.type === "skip") setE(f.edge[0], f.edge[1], "rejected");
+    if (done) { ev.result.mst.forEach(e => { setE(e[0], e[1], "result"); V[e[0]].res = true; V[e[1]].res = true; }); }
+  } else {
+    st.components.forEach(c => { if (c.length > 1) c.forEach(v => V[v].s = "settled"); });
+    st.edges.forEach((e, k) => { const d = st.decisions[k]; if (d === "accept") setE(e[0], e[1], "tree"); else if (d === "reject") setE(e[0], e[1], "rejected"); });
+    if (ev.type === "accept") setE(f.edge[0], f.edge[1], "active");
+    if (done) ev.result.mst.forEach(e => { setE(e[0], e[1], "result"); V[e[0]].res = true; V[e[1]].res = true; });
+  }
+  return { V, Ed, ev };
+}
+function distStatus(tr, i, v) { // status words come from the trace only
+  const ev = tr.steps[i], d = ev.state.dist[v];
+  if (d !== null) return ev.state.settled.includes(v) ? "Settled" : "Tentative";
+  return (ev.type === "done" && isExhaustive(tr)) ? "Unreachable" : "Not Reached";
+}
+
+/* ---------------- canvas ---------------- */
+function drawCanvas(tr, view) {
+  const R = routeGraph(tr.n, tr.edges), g = R.g, algo = tr.algo, isD = algo === "dijkstra";
+  const exh = isD && tr.steps[S.step].type === "done" && isExhaustive(tr);
+  const order = ["none", "frontier", "tree", "active", "result", "rejected"], parts = [];
+  const sty = {
+    none: 'stroke="#2B7A9B" stroke-width="' + (R.E.length > 40 ? 1.6 : 2.5) + '"', frontier: 'stroke="#A0703B" stroke-width="4"', tree: 'stroke="#1E2B33" stroke-width="4.5"',
+    active: 'stroke="#A0703B" stroke-width="8" stroke-linecap="round"', result: 'stroke="#D4281E" stroke-width="7" stroke-linecap="round"', rejected: 'stroke="#1E2B33" stroke-width="3" stroke-dasharray="9 7"'
+  };
+  for (const lvl of order) for (const e of R.E) { const s = view.Ed.get(e.u + "-" + e.v) || "none"; if (s === lvl) parts.push('<path d="' + e.d + '" fill="none" ' + sty[s] + '><title>Edge ' + e.u + '–' + e.v + ', weight ' + e.w + '</title></path>'); }
+  for (const e of R.E) if ((view.Ed.get(e.u + "-" + e.v)) === "rejected") { const c = e.cross; parts.push('<g stroke="#1E2B33" stroke-width="3.5" stroke-linecap="round"><path d="M' + (c.x - 9) + " " + (c.y - 9) + "L" + (c.x + 9) + " " + (c.y + 9) + "M" + (c.x + 9) + " " + (c.y - 9) + "L" + (c.x - 9) + " " + (c.y + 9) + '"/></g>'); }
+  for (const e of R.E) parts.push('<text class="wlab" x="' + e.label.x + '" y="' + (e.label.y + 7.5) + '">' + e.w + '</text>'); // labels sit under vertices: a collision can hide a label, never a vertex name
+  const tags = [];
+  for (let v = 0; v < tr.n; v++) {
+    const p = g.pos[v], s = view.V[v], fill = s.s === "visited" ? "#2B7A9B" : s.s === "settled" ? "#CFE3C8" : "#EEF2F0";
+    const txt = s.s === "visited" ? "#FFFFFF" : "#1E2B33"; let ring = 'stroke="#1E2B33" stroke-width="2.5"';
+    if (s.s === "frontier") ring = 'stroke="#A0703B" stroke-width="4" stroke-dasharray="7 5"';
+    if (s.res) ring = 'stroke="#D4281E" stroke-width="4"';
+    if (s.tag) ring = 'stroke="#1E2B33" stroke-width="7"';
+    let g2 = '<g><title>Vertex ' + v + (isD ? ': ' + (s.d === null ? (exh ? 'Unreachable' : 'Not Reached') : 'distance ' + s.d) : '') + '</title>';
+    if (s.res) g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (G.R + 8) + '" fill="none" stroke="#D4281E" stroke-width="3"/>';
+    g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + G.R + '" fill="' + fill + '" ' + ring + '/>';
+    if (isD) {
+      const dd = s.d === null ? "∞" : String(s.d);
+      g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y - 4) + '" style="fill:' + txt + '">' + v + '</text><text class="vdist" x="' + p.x + '" y="' + (p.y + 21) + '" style="fill:' + txt + '">' + dd + '</text>';
+    } else g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y + 8) + '" style="fill:' + txt + '">' + v + '</text>';
+    if (s.tag) tags.push('<text class="vtag" x="' + R.tags[v].x + '" y="' + R.tags[v].y + '" style="paint-order:stroke;stroke:#EEF2F0;stroke-width:7px;stroke-linejoin:round">current</text>');
+    parts.push(g2 + '</g>');
+  }
+  parts.push(tags.join(""));
+  const minW = Math.ceil(g.w * 0.93); // 22px text x 0.93 = 20.5px: the 20px floor holds at this scale
+  $("main").style.setProperty("--need", (minW + 16) + "px"); layoutMain();
+  const hintHTML = '<p class="scrollhint" id="shint" hidden>Scroll the graph sideways.</p>';
+  const legend = isD ? '<p class="legend">∞ = ' + (exh ? "Unreachable" : "Not Reached") + '</p>' : "";
+  const st0 = R.stats, denseHint = (st0.following > 0 || st0.touching > 0 || st0.labelsBeside > 0 || st0.labelsCovered > 0) ? '<p class="dhint">Dense graph: edges run close together' + (st0.labelsBeside ? ' and some weights sit beside their edge' : '') + '.' + (st0.labelsCovered ? ' ' + st0.labelsCovered + ' are partly covered: open Edit graph text to read them.' : '') + '</p>' : "";
+  const keepLeft = $("canvas").scrollLeft, keepTop = $("canvas").scrollTop, srList = '<ul class="sr">' + R.E.map(e => '<li>Edge ' + e.u + ' to ' + e.v + ', weight ' + e.w + '</li>').join("") + '</ul>';
+  $("cnotes").innerHTML = legend + denseHint; $("chint").innerHTML = hintHTML;
+  $("canvas").innerHTML = '<svg role="img" aria-label="Graph with ' + tr.n + ' vertices and ' + tr.edges.length + ' edges, fixed grid layout" viewBox="0 ' + g.vy0 + ' ' + g.w + ' ' + g.vh + '" style="min-width:' + minW + 'px">' + parts.join("") + '</svg>' + srList;
+  $("canvas").scrollLeft = keepLeft; $("canvas").scrollTop = keepTop;
+  $("shint").hidden = !($("canvas").scrollWidth > $("canvas").clientWidth + 2);
+  return R;
+}
+
+/* ---------------- Dijkstra distance contour strip (persistent DOM so markers can move) ---------------- */
+let strip = null;
+function stripBuild(tr, host) {
+  const vals = new Set(); let maxStack = 1;
+  tr.steps.forEach(s => { const cnt = new Map(); s.state.dist.forEach(d => { if (d !== null) { vals.add(d); cnt.set(d, (cnt.get(d) || 0) + 1); } }); cnt.forEach(c => { if (c > maxStack) maxStack = c; }); });
+  const vs = [...vals].sort((a, b) => a - b), maxD = vs[vs.length - 1] || 0, PADL = 28;
+  const avail = Math.max(host.clientWidth, 280), ux = maxD > 0 ? Math.max(30, (avail - 2 * PADL - 8) / maxD) : 0;
+  const W = Math.ceil(2 * PADL + maxD * ux + 8), axisY = 24 + maxStack * 40 + 6, H = axisY + 40;
+  let h = '<svg role="img" aria-label="Distance contour strip" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+  h += '<line x1="' + PADL + '" x2="' + (W - 8) + '" y1="' + axisY + '" y2="' + axisY + '" stroke="#1E2B33" stroke-width="1"/>';
+  vs.forEach(d => { const x = PADL + d * ux; h += '<line x1="' + x + '" x2="' + x + '" y1="6" y2="' + (axisY + 6) + '" stroke="#1E2B33" stroke-opacity=".28" stroke-width="1"/><text class="tk" x="' + x + '" y="' + (axisY + 28) + '">' + d + "</text>"; });
+  for (let v = 0; v < tr.n; v++) h += '<g class="mk" id="mk' + v + '" style="display:none"><circle r="17"/><text y="7">' + v + "</text></g>";
+  host.innerHTML = '<div class="stripwrap">' + h + "</svg></div>" + (W > host.clientWidth + 2 ? '<p class="scrollhint">Scroll the strip sideways: more distances are off to the right.</p>' : "");
+  strip = { id: tr.id, ux, PADL, axisY, node: host.firstChild };
+}
+function stripUpdate(tr, i, host) {
+  const ev = tr.steps[i], st = ev.state, cols = new Map(), fin = ev.type === "done";
+  st.dist.forEach((d, v) => { if (d !== null) { if (!cols.has(d)) cols.set(d, []); cols.get(d).push(v); } });
+  for (let v = 0; v < tr.n; v++) {
+    const el = document.getElementById("mk" + v), d = st.dist[v]; if (!el) continue;
+    if (d === null) { el.style.display = "none"; continue; }
+    const k = cols.get(d).indexOf(v), x = strip.PADL + d * strip.ux, y = strip.axisY - 24 - k * 40, settled = st.settled.includes(v);
+    el.style.display = ""; el.style.transform = "translate(" + x + "px," + y + "px)";
+    const c = el.firstChild, onPath = fin && ev.result.path.includes(v);
+    c.setAttribute("fill", settled ? "#CFE3C8" : "#EEF2F0");
+    c.setAttribute("stroke", onPath ? "#D4281E" : settled ? "#1E2B33" : "#A0703B");
+    c.setAttribute("stroke-width", onPath ? 5 : 2.5);
+    if (settled) c.removeAttribute("stroke-dasharray"); else c.setAttribute("stroke-dasharray", "5 4");
+  }
+}
+
+/* ---------------- side panel ---------------- */
+const chips = (arr, fn) => '<div class="chips q">' + (arr.length ? arr.map(fn).join("") : '<span class="muted">empty</span>') + "</div>";
+const edgeTxt = e => e[0] + "–" + e[1] + " (" + e[2] + ")";
+function captionOf(tr, ev) {
+  const f = ev.focus, p = tr.params, st = ev.state;
+  switch (tr.algo + ":" + ev.type) {
+    case "dfs:init": return "Start at vertex " + p.start + ". Push it on the stack.";
+    case "dfs:visit": return "Visit vertex " + f.node + (f.parent !== null ? " from " + f.parent : "") + ". Push " + (f.pushed.length ? f.pushed.join(", ") : "nothing") + " (unvisited neighbours).";
+    case "dfs:skip": return "Pop vertex " + f.node + ": already visited, skip it.";
+    case "bfs:init": return "Start at vertex " + p.start + ". Put it in the queue.";
+    case "bfs:dequeue": return "Take vertex " + f.node + " from the front of the queue.";
+    case "bfs:discover": return "Discover vertex " + f.node + " from " + f.from + " (weight " + f.w + "). Add it to the queue.";
+    case "dijkstra:init": return "Distance to " + p.start + " is 0. Every other vertex is ∞ (Not Reached).";
+    case "dijkstra:settle": return "Settle vertex " + f.node + " at distance " + f.d + ". It is now final.";
+    case "dijkstra:skip_stale": return "Skip a stale queue entry for vertex " + f.node + ": distance " + f.d + " was already improved.";
+    case "dijkstra:relax": return "Relax " + f.from + " → " + f.to + " (weight " + f.w + "): candidate " + f.candidate + " against " + (f.old === null ? "∞" : f.old) + (f.improved ? ", improved." : ", no change.");
+    case "dijkstra:stop": return "Stop: destination " + f.node + " is settled. Distances still ∞ are Not Reached, not unreachable.";
+    case "prim:init": return "Start the tree at vertex " + p.start + ".";
+    case "prim:add": return "Add edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + ") to the tree.";
+    case "prim:skip": return "Skip edge " + f.edge[0] + "–" + f.edge[1] + ": both ends are already in the tree.";
+    case "kruskal:init": return "Sort all edges by weight, then examine them in order.";
+    case "kruskal:accept": return "Accept edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + "): it joins two components.";
+    case "kruskal:reject": return "Reject edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + "): it would close a cycle.";
+  }
+  if (ev.type === "done") {
+    if (tr.algo === "dijkstra") {
+      const nr = st.dist.filter(d => d === null).length;
+      if (ev.result.path.length) return "Done: shortest path to " + p.end + " found, total " + ev.result.total + "." + (nr ? " The search stopped at the destination, so " + nr + " vertices stay Not Reached." : "");
+      return "No path: vertex " + p.end + " is Unreachable from " + p.start + ". The queue emptied, so " + nr + " vertices are Unreachable.";
+    }
+    if (tr.algo === "prim") return ev.result.complete ? "Tree complete: total weight " + ev.result.total + "." : "Heap is empty. " + ev.result.unreached.length + " vertices are Unreachable from " + p.start + ".";
+    if (tr.algo === "kruskal") return ev.result.is_forest ? "Forest complete: " + ev.result.components + " components, total weight " + ev.result.total + "." : "Tree complete: total weight " + ev.result.total + ".";
+    return "Finished: visited " + ev.result.order.length + " vertices.";
+  }
+  return ev.type;
+}
+function resultOf(tr, ev) {
+  const st = ev.state, done = ev.type === "done";
+  if (tr.algo === "dfs" || tr.algo === "bfs") return "<b>Visit order</b> " + (st.order.join(", ") || "none") + (done ? "" : " …");
+  if (tr.algo === "dijkstra") {
+    if (!done) return "<b>Running result</b> Path from " + tr.params.start + " to " + tr.params.end + " is not final yet.";
+    const r = ev.result; return r.path.length ? '<b>Shortest path</b> <span class="red">' + r.path.join(" → ") + "</span>, total <span class=\"red\">" + r.total + "</span>" : "<b>No path</b> to " + tr.params.end + ".";
+  }
+  const tot = st.total, c = done ? ' class="red"' : "";
+  let label = "MST so far";
+  if (done) label = tr.algo === "prim" ? (ev.result.complete ? "Minimum spanning tree" : "Tree from " + tr.params.start + " (other vertices unreachable)") : (ev.result.is_forest ? "Minimum spanning forest" : "Minimum spanning tree");
+  return "<b>" + label + "</b> <span" + c + ">" + st.mst.length + " edges, total " + tot + "</span>";
+}
+function sideHTML(tr, i, view) {
+  const ev = tr.steps[i], st = ev.state, a = tr.algo; let h = "";
+  h += '<p class="caption">' + esc(captionOf(tr, ev)) + "</p>";
+  h += '<p class="result">' + resultOf(tr, ev) + "</p>";
+  if (a === "dfs") {
+    h += "<h2>Stack (top at right)</h2>" + chips(st.stack, (x, k) => '<span class="chip' + (k === st.stack.length - 1 ? " cur" : "") + '">' + x[0] + '<span class="muted"> ←' + (x[1] === null ? "start" : x[1]) + "</span></span>");
+    h += "<h2>Tree edges</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+  } else if (a === "bfs") {
+    h += "<h2>Queue (front at left)</h2>" + chips(st.queue, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x + "</span>");
+    h += "<h2>Tree edges</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+  } else if (a === "dijkstra") {
+    h += "<h2>Priority queue (distance, vertex)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ", " + x[1] + "</span>");
+    h += "<h2>Distance contour strip</h2><div id=\"stripHost\"></div>";
+    h += "<h2>Distance table</h2><div class=\"scroll\"><table><thead><tr><th>Vertex</th><th>Distance</th><th>Status</th><th>Parent</th></tr></thead><tbody>";
+    const path = ev.type === "done" ? ev.result.path : [];
+    for (let v = 0; v < tr.n; v++) {
+      const d = st.dist[v], cur = view.V[v].tag, onP = path.includes(v);
+      h += '<tr class="' + (cur ? "cur " : "") + (onP ? "path" : "") + '"><td class="n">' + v + '</td><td class="n">' + (d === null ? "∞" : d) + "</td><td>" + distStatus(tr, i, v) + (onP ? ", on path" : "") + '</td><td class="n">' + (st.parent[v] === null ? "–" : st.parent[v]) + "</td></tr>";
+    }
+    h += "</tbody></table></div>";
+  } else if (a === "prim") {
+    h += "<h2>Priority queue (weight: u–v)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ": " + x[1] + "–" + x[2] + "</span>");
+    h += "<h2>In tree</h2>" + chips(st.in_tree, x => '<span class="chip ok">' + x + "</span>");
+    h += "<h2>MST edges</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>") + '<p class="muted" style="margin:6px 0 0">No distance table: Prim reports edges, not distances.</p>';
+  } else {
+    h += "<h2>Sorted edges</h2><div class=\"scroll\"><div class=\"chips\" style=\"padding:6px 0\">" + st.edges.map((e, k) => '<span class="chip' + (k === ev.focus.index && ev.type !== "done" ? " cur" : "") + (st.decisions[k] === "accept" ? " ok" : st.decisions[k] === "reject" ? " no" : "") + '">' + e[2] + ": " + e[0] + "–" + e[1] + "</span>").join("") + "</div></div>";
+    h += "<h2>Union-Find components</h2>" + chips(st.components, c => '<span class="chip wrap' + (c.length > 1 ? " ok" : "") + '">{' + c.join(", ") + "}</span>");
+    h += "<h2>MST edges</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+  }
+  return h;
+}
+function bandHTML(tr, i) {
+  const ev = tr.steps[i], word = (ev.type === "done" && isExhaustive(tr)) ? "Unreachable" : "Not Reached", list = [];
+  ev.state.dist.forEach((d, v) => { if (d === null) list.push(v); });
+  return '<div class="band"><span class="lbl">' + word + '</span><span class="mono">∞</span>' + (list.length ? list.map(v => '<span class="chip">' + v + "</span>").join("") : '<span class="muted">none</span>') + "</div>";
+}
+
+/* ---------------- render ---------------- */
+let lastUserScroll = 0;
+["wheel", "touchstart", "pointerdown"].forEach(t => $("canvas").addEventListener(t, () => { lastUserScroll = Date.now(); }, { passive: true }));
+function followFocus(tr, view, R) { // when the canvas scrolls (sideways, and up/down when stacked), bring the current vertex or active edge into view; never while the viewer is scrolling
+  const cv = $("canvas"); if ((cv.scrollWidth <= cv.clientWidth + 2 && cv.scrollHeight <= cv.clientHeight + 2) || Date.now() - lastUserScroll < 1500) return;
+  let fx = null, fy = null;
+  for (let v = 0; v < tr.n; v++) if (view.V[v].tag) { fx = R.g.pos[v].x; fy = R.g.pos[v].y; break; }
+  if (fx === null) for (const [k, sv] of view.Ed) if (sv === "active") { const e = R.byPair.get(k), m = e && e.pts[e.pts.length >> 1]; if (m) { fx = m.x; fy = m.y; break; } }
+  if (fx === null) return;
+  const svg = cv.querySelector("svg"), sr = svg.getBoundingClientRect(), cr = cv.getBoundingClientRect(), sc = sr.width / R.g.w;
+  const x = sr.left - cr.left + cv.scrollLeft + fx * sc, y = sr.top - cr.top + cv.scrollTop + (fy - R.g.vy0) * sc;
+  const okX = x > cv.scrollLeft + 70 && x < cv.scrollLeft + cv.clientWidth - 70, okY = y > cv.scrollTop + 100 && y < cv.scrollTop + cv.clientHeight * 0.62; // keep it in the upper part: the sticky playback bar can cover the lower edge
+  if (okX && okY) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cv.scrollTo({ left: okX ? cv.scrollLeft : Math.max(0, x - cv.clientWidth / 2), top: okY ? cv.scrollTop : Math.max(0, y - cv.clientHeight * 0.38), behavior: reduced ? "auto" : "smooth" });
+}
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; } // unchanged text is not rewritten, so assistive tech does not re-announce it
+function dis(id, off) { $(id).setAttribute("aria-disabled", String(off)); } // aria-disabled keeps the button focusable, so keyboard focus is never lost
+const enabled = id => $(id).getAttribute("aria-disabled") !== "true";
+function layoutMain() { // side by side only when the canvas fits at the 20px text floor beside a 420px side panel
+  const m = $("main"), need = parseInt(m.style.getPropertyValue("--need")) || 0;
+  m.classList.toggle("stack", $("frame").clientWidth < need + 420 + 2);
+}
+function buildTabs() { $("tabs").innerHTML = ALGOS.map(([k, l]) => '<button type="button" role="tab" id="tab-' + k + '" data-a="' + k + '" aria-selected="false" aria-controls="main" tabindex="-1">' + l + "</button>").join(""); }
+function renderParams() { // rebuilt only when the algorithm or n changes, so the focused input keeps focus while values update
+  const needS = S.algo !== "kruskal", needE = S.algo === "dijkstra", host = $("params"), key = S.algo + "|" + S.n, mx = S.n ? ' max="' + (S.n - 1) + '"' : "";
+  if (host.dataset.key !== key) {
+    host.dataset.key = key; let ph = "";
+    if (needS) ph += '<label for="pStart">Start Vertex <span class="fld"><input id="pStart" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (needE) ph += '<label for="pEnd">Destination Vertex <span class="fld"><input id="pEnd" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (!needS) ph += '<span class="none">Kruskal uses no start or destination vertex.</span>';
+    host.innerHTML = ph;
+  }
+  const ps = $("pStart"), pe = $("pEnd"), bad = k => !!(S.error && (S.error.code === "invalid_vertex" || S.error.code === "bad_request") && S.vertexBad === k);
+  if (ps) { if (document.activeElement !== ps) ps.value = Number.isNaN(S.start) ? "" : S.start; ps.setAttribute("aria-invalid", String(bad("start"))); }
+  if (pe) { if (document.activeElement !== pe) pe.value = Number.isNaN(S.end) ? "" : S.end; pe.setAttribute("aria-invalid", String(bad("end"))); }
+  document.querySelectorAll("#params .rng").forEach(r => { r.textContent = S.n ? "0–" + (S.n - 1) : ""; r.title = "Valid vertex numbers"; });
+}
+function render() {
+  document.querySelectorAll("#tabs button").forEach(t => { const on = t.dataset.a === S.algo; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+  $("main").setAttribute("aria-labelledby", "tab-" + S.algo);
+  renderParams();
+  // banner and warnings
+  const b = $("banner");
+  if (S.error) { b.hidden = false; setText(b, "Error: " + (S.error.line != null && !/^Line \d/i.test(S.error.message_en) ? "Line " + S.error.line + ": " : "") + S.error.message_en + (S.error.reason ? " (" + S.error.reason + ")" : "") + (S.keptRun ? ". Not applied: showing the last valid run." : "")); } else b.hidden = true;
+  const w = $("warns"), ws = S.trace ? S.trace.warnings_en : [];
+  if (ws.length) { w.hidden = false; w.textContent = "Warnings: " + ws.join("; "); } else w.hidden = true;
+  const tr = S.trace;
+  if (!tr) {
+    $("cnotes").innerHTML = ""; $("chint").innerHTML = "";
+    $("canvas").innerHTML = S.loading ? '<p class="empty" aria-busy="true">Loading…</p>' : '<p class="empty">No graph to draw. Fix the graph text or choose another sample.</p>'; $("side").innerHTML = "";
+    $("count").textContent = ""; $("live").textContent = ""; ["bBack", "bPlay", "bNext", "bRestart"].forEach(id => dis(id, true)); return;
+  }
+  const view = viewOf(tr, S.step), R = drawCanvas(tr, view);
+  followFocus(tr, view, R);
+  if (strip && strip.node) strip.node.remove();
+  const keepTop = (document.querySelector("#side .scroll") || {}).scrollTop || 0;
+  $("side").innerHTML = sideHTML(tr, S.step, view);
+  setText($("live"), captionOf(tr, tr.steps[S.step])); // a persistent status region is announced; the replaced visible caption is not
+  if (tr.algo === "dijkstra") {
+    const host = $("stripHost");
+    if (strip && strip.id === tr.id && strip.node) host.appendChild(strip.node); else { strip = null; stripBuild(tr, host); } // keep the strip DOM alive so markers glide
+    stripUpdate(tr, S.step, host);
+    host.querySelectorAll(".scrollhint").forEach(x => x.remove());
+    if (strip.node.scrollWidth > strip.node.clientWidth + 2) host.insertAdjacentHTML("beforeend", '<p class="scrollhint">Scroll the strip sideways: more distances are off to the right.</p>');
+    host.insertAdjacentHTML("beforeend", bandHTML(tr, S.step));
+  }
+  const sc = document.querySelector("#side .scroll"), cur = sc && sc.querySelector("tr.cur");
+  if (sc) { sc.scrollTop = keepTop; if (cur && (cur.offsetTop < sc.scrollTop + 30 || cur.offsetTop > sc.scrollTop + sc.clientHeight - 40)) sc.scrollTop = Math.max(0, cur.offsetTop - sc.clientHeight / 2); }
+  const last = tr.steps.length - 1;
+  $("count").textContent = "Step " + (S.step + 1) + " of " + tr.steps.length;
+  dis("bBack", S.step === 0); dis("bRestart", S.step === 0); dis("bNext", S.step === last); dis("bPlay", false);
+  $("bPlay").textContent = S.playing ? "Pause" : "Play";
+}
+/* ---------------- playback ---------------- */
+function stop() { S.playing = false; if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+function go(i) { if (!S.trace) return; S.step = Math.max(0, Math.min(S.trace.steps.length - 1, i)); render(); }
+function play() {
+  if (!S.trace) return;
+  if (S.playing) { stop(); render(); return; }
+  if (S.step >= S.trace.steps.length - 1) S.step = 0;
+  S.playing = true; render();
+  S.timer = setInterval(() => { if (S.step >= S.trace.steps.length - 1) { stop(); render(); return; } S.step++; render(); }, 900);
+}
+
+/* ---------------- wiring ---------------- */
+let SAMPLES = [];
+function loadSample(name) {
+  const smp = SAMPLES.find(x => x.name === name); if (!smp) return;
+  S.sample = name; S.text = smp.text; $("gtext").value = smp.text;
+  refresh(true);
+}
+buildTabs();
+$("sample").addEventListener("change", e => loadSample(e.target.value));
+$("apply").addEventListener("click", () => { S.text = $("gtext").value; S.sample = ""; $("sample").value = ""; refresh(true); });
+$("tabs").addEventListener("keydown", e => { // arrow keys, Home and End move between algorithm tabs
+  const keys = ALGOS.map(a => a[0]); let i = keys.indexOf(S.algo);
+  if (e.key === "ArrowRight") i = (i + 1) % keys.length; else if (e.key === "ArrowLeft") i = (i + keys.length - 1) % keys.length; else if (e.key === "Home") i = 0; else if (e.key === "End") i = keys.length - 1; else return;
+  e.preventDefault(); S.algo = keys[i]; refresh(false); $("tab-" + keys[i]).focus();
+});
+$("tabs").addEventListener("click", e => { const a = e.target.closest("button[data-a]"); if (!a) return; S.algo = a.dataset.a; refresh(false); });
+$("params").addEventListener("change", e => {
+  const t = e.target; if (t.type !== "number") return;
+  const val = t.value === "" ? NaN : Number(t.value); S.vertexBad = t.id === "pStart" ? "start" : "end";
+  if (t.id === "pStart") S.start = val; else S.end = val;
+  if (Number.isNaN(val)) { S.error = { code: "bad_request", message_en: "Enter a whole number for the vertex", reason: null, line: null }; S.vertexError = true; S.keptRun = !!S.trace; render(); return; }
+  refresh(false);
+});
+$("bBack").addEventListener("click", () => { if (!enabled("bBack")) return; stop(); go(S.step - 1); });
+$("bNext").addEventListener("click", () => { if (!enabled("bNext")) return; stop(); go(S.step + 1); });
+$("bRestart").addEventListener("click", () => { if (!enabled("bRestart")) return; stop(); go(0); });
+$("bPlay").addEventListener("click", () => { if (enabled("bPlay")) play(); });
+let resizeTimer = null, lastWidth = innerWidth;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; layoutMain(); if (S.trace) { if (S.trace.algo === "dijkstra") strip = null; render(); } }, 150); });
+$("gtBtn").addEventListener("click", () => { const box = $("gtbox"); box.hidden = !box.hidden; $("gtBtn").setAttribute("aria-expanded", String(!box.hidden)); $("gtBtn").textContent = box.hidden ? "Edit graph text" : "Hide graph text"; });
+// deep links: ?sample=test1.txt&algo=dijkstra&start=0&end=4&step=9 (step may be "last")
+(async function init() {
+  const q = new URLSearchParams(location.search);
+  S.loading = true; render();
+  try { const res = await fetch("/api/samples"); const data = await res.json(); if (!res.ok) throw new Error("samples"); SAMPLES = data.samples || []; }
+  catch (e) { SAMPLES = []; S.error = { code: "network", message_en: "Could not load the sample list. You can still enter graph text with Edit graph text.", reason: null, line: null }; }
+  S.loading = false;
+  $("sample").innerHTML = SAMPLES.map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + "</option>").join("") + '<option value="" hidden>Your own graph text</option>';
+  if (ALGOS.some(a => a[0] === q.get("algo"))) S.algo = q.get("algo");
+  if (q.has("start")) S.start = Number(q.get("start")); if (q.has("end")) S.end = Number(q.get("end"));
+  const first = SAMPLES.find(x => x.name === q.get("sample")) || SAMPLES.find(x => x.name === "test1.txt") || SAMPLES[0];
+  if (!first) { render(); return; }
+  S.sample = first.name; S.text = first.text; $("sample").value = first.name; $("gtext").value = first.text;
+  await refresh(true);
+  if (q.has("step") && S.trace) { const k = q.get("step"); S.step = k === "last" ? S.trace.steps.length - 1 : Math.max(0, Math.min(S.trace.steps.length - 1, Number(k) - 1)); render(); }
+})();
+</script>
+</body>
+</html>
