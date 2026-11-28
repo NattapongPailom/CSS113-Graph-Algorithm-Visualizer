@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSS113 food-delivery route planner</title>
+<title>CSS113 โปรแกรมวางเส้นทางส่งอาหาร</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -75,10 +75,11 @@ section.gt .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .canvas>*{flex:none}
 .empty{padding:40px 20px;color:var(--ink-2)}
 .scrollhint{margin:4px 4px 8px;color:var(--ink-2);font-size:20px}
-.legend{margin:4px 8px 0;font-size:20px;font-family:var(--mono)}
+.legend{margin:4px 8px 0;font-size:20px}
 .canvas:focus-visible{outline-offset:-3px}
 .scrollhint{margin:2px 8px 6px}
 .dhint{margin:4px 8px 0;font-size:20px;color:var(--ink-2)}
+.nb{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .canvas{position:relative}
 .scrollhint[hidden]{display:none}
@@ -110,7 +111,7 @@ tr.path td{color:var(--red);font-weight:700}
 .band .lbl{font-weight:700}
 
 .bottom{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 20px;border-top:1px solid var(--ink);background:var(--ground)}
-.bottom .count{margin-left:auto;font-family:var(--mono)}
+.bottom .count{margin-left:auto;font-variant-numeric:tabular-nums}
 
 /* canvas text */
 .vname{font:700 22px var(--sans);text-anchor:middle;fill:var(--ink)}
@@ -136,7 +137,7 @@ tr.path td{color:var(--red);font-weight:700}
   .params .none{grid-column:1 / -1}
   .params label{min-width:0}.params .fld{display:flex}.params input[type=number]{flex:1 1 auto;min-width:0;width:auto}
   .bottom{gap:8px}
-  .bottom button{flex:1 1 0;min-width:0;padding:4px 6px}
+  .bottom button{flex:1 1 auto;white-space:nowrap;padding:4px 8px}
   .topbar,.params,.side,.bottom,section.gt,.tabs{padding-left:12px;padding-right:12px}
   .topbar h1{font-size:20px}
   .caption{font-size:26px}
@@ -148,33 +149,33 @@ tr.path td{color:var(--red);font-weight:700}
 <div class="frame" id="frame">
 <div class="sheet">
   <header class="topbar">
-    <h1>CSS113 food-delivery route planner</h1>
+    <h1>CSS113 โปรแกรมวางเส้นทาง<span class="nb">ส่งอาหาร</span></h1>
     <div class="pick">
-      <label for="sample">Sample graph</label>
+      <label for="sample">กราฟตัวอย่าง</label>
       <select id="sample"></select>
-      <button type="button" id="gtBtn" aria-expanded="false" aria-controls="gtbox">Edit graph text</button>
+      <button type="button" id="gtBtn" aria-expanded="false" aria-controls="gtbox">แก้ไขข้อมูลกราฟ</button>
     </div>
   </header>
   <section class="gt" id="gtbox" hidden>
     <div class="body">
-      <label for="gtext">Graph text: <span class="mono">N M</span> on the first line, then one <span class="mono">u v w</span> edge per line</label>
+      <label for="gtext">ข้อมูลกราฟ: บรรทัดแรกคือ <span class="mono">N M</span> จากนั้นเขียน Edge เป็น <span class="mono">u v w</span> บรรทัดละหนึ่งเส้น</label>
       <textarea id="gtext" rows="6" spellcheck="false"></textarea>
-      <div class="row"><button type="button" id="apply">Load graph text</button><span class="muted">The page sends this text to the server unchanged; it never parses it.</span></div>
+      <div class="row"><button type="button" id="apply">โหลดข้อมูลกราฟ</button><span class="muted">หน้าเว็บส่งข้อความนี้ให้เซิร์ฟเวอร์ตามที่พิมพ์ ไม่ได้ตรวจสอบเอง</span></div>
     </div>
   </section>
-  <div class="tabs" role="tablist" aria-label="Algorithm" id="tabs"></div>
+  <div class="tabs" role="tablist" aria-label="อัลกอริทึม" id="tabs"></div>
   <div class="params" id="params"></div>
   <p class="banner" id="banner" role="alert" hidden></p>
   <p class="warns" id="warns" hidden></p>
   <div class="main" id="main" role="tabpanel">
-    <div class="gcol" id="gcol"><div id="cnotes"></div><div class="canvas" id="canvas" tabindex="0" role="region" aria-label="Graph, scrolls in both directions"></div><div id="chint"></div></div>
+    <div class="gcol" id="gcol"><div id="cnotes"></div><div class="canvas" id="canvas" tabindex="0" role="region" aria-label="กราฟ เลื่อนได้ทั้งแนวตั้งและแนวนอน"></div><div id="chint"></div></div>
     <div class="side" id="side"></div>
   </div>
   <footer class="bottom">
-    <button type="button" id="bBack">Back</button>
-    <button type="button" id="bPlay">Play</button>
-    <button type="button" id="bNext" class="primary">Next</button>
-    <button type="button" id="bRestart">Restart</button>
+    <button type="button" id="bBack">ย้อนกลับ</button>
+    <button type="button" id="bPlay">เล่น</button>
+    <button type="button" id="bNext" class="primary">ถัดไป</button>
+    <button type="button" id="bRestart">เริ่มใหม่</button>
     <span class="count" id="count" aria-live="polite"></span>
     <p class="sr" id="live" role="status" aria-live="polite"></p>
   </footer>
@@ -351,16 +352,18 @@ function routeGraph(n, edges) {
 const $ = id => document.getElementById(id);
 const ALGOS = [["dfs", "DFS"], ["bfs", "BFS"], ["dijkstra", "Dijkstra"], ["prim", "Prim"], ["kruskal", "Kruskal"]];
 const S = { sample: "", text: "", algo: "dijkstra", start: 0, end: 4, n: null, trace: null, step: 0, playing: false, timer: null, traceId: 0, error: null, vertexError: false, req: 0, loading: false, lastGood: null, keptRun: false };
+const NR = "ยังไปไม่ถึง", UR = "ไปไม่ถึงเลย"; // Not Reached / Unreachable (the approved status words)
+const nb = h => h.replace(/(น้ำหนักรวม|ยังไปไม่ถึง|ไปไม่ถึงเลย)/g, '<span class="nb">$1</span>'); // wrap whole phrases so Thai never breaks inside them
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pairKey = (a, b) => Math.min(a, b) + "-" + Math.max(a, b);
 
 async function api(body) { // POST /api/run; resolves {ok, data} or {ok:false, err} with the backend's code, message_en, reason and line
   let res;
   try { res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
-  catch (e) { return { ok: false, err: { status: 0, code: "network", message_en: "Could not reach the server. Check that it is running, then try again.", reason: null, line: null } }; }
+  catch (e) { return { ok: false, err: { status: 0, code: "network", message: "ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบว่าเปิด src/web.py อยู่ แล้วลองใหม่อีกครั้ง", message_en: "Could not reach the server", reason: null, line: null } }; }
   let data = null; try { data = await res.json(); } catch (e) { /* not JSON */ }
   if (res.ok && data) return { ok: true, data };
-  return { ok: false, err: { status: res.status, code: (data && data.code) || "http_" + res.status, message_en: (data && data.message_en) || "Request failed (HTTP " + res.status + ")", reason: (data && data.reason) || null, line: data && data.line != null ? data.line : null } };
+  return { ok: false, err: { status: res.status, code: (data && data.code) || "http_" + res.status, message: (data && data.error) || "คำขอไม่สำเร็จ (HTTP " + res.status + ")", message_en: (data && data.message_en) || "Request failed (HTTP " + res.status + ")", reason: (data && data.reason) || null, line: data && data.line != null ? data.line : null } };
 }
 const bodyFor = text => { const b = { graph_text: text, algorithm: S.algo }; if (S.algo !== "kruskal") b.start = S.start; if (S.algo === "dijkstra") b.end = S.end; return b; };
 const isVertexErr = e => e.code === "invalid_vertex" || (e.code === "bad_request" && /'(start|end)'/.test(e.message_en));
@@ -427,8 +430,8 @@ function viewOf(tr, i) {
 }
 function distStatus(tr, i, v) { // status words come from the trace only
   const ev = tr.steps[i], d = ev.state.dist[v];
-  if (d !== null) return ev.state.settled.includes(v) ? "Settled" : "Tentative";
-  return (ev.type === "done" && isExhaustive(tr)) ? "Unreachable" : "Not Reached";
+  if (d !== null) return ev.state.settled.includes(v) ? "ยืนยันแล้ว" : "ค่าชั่วคราว";
+  return (ev.type === "done" && isExhaustive(tr)) ? UR : NR;
 }
 
 /* ---------------- canvas ---------------- */
@@ -440,7 +443,7 @@ function drawCanvas(tr, view) {
     none: 'stroke="#2B7A9B" stroke-width="' + (R.E.length > 40 ? 1.6 : 2.5) + '"', frontier: 'stroke="#A0703B" stroke-width="4"', tree: 'stroke="#1E2B33" stroke-width="4.5"',
     active: 'stroke="#A0703B" stroke-width="8" stroke-linecap="round"', result: 'stroke="#D4281E" stroke-width="7" stroke-linecap="round"', rejected: 'stroke="#1E2B33" stroke-width="3" stroke-dasharray="9 7"'
   };
-  for (const lvl of order) for (const e of R.E) { const s = view.Ed.get(e.u + "-" + e.v) || "none"; if (s === lvl) parts.push('<path d="' + e.d + '" fill="none" ' + sty[s] + '><title>Edge ' + e.u + '–' + e.v + ', weight ' + e.w + '</title></path>'); }
+  for (const lvl of order) for (const e of R.E) { const s = view.Ed.get(e.u + "-" + e.v) || "none"; if (s === lvl) parts.push('<path d="' + e.d + '" fill="none" ' + sty[s] + '><title>Edge ' + e.u + '–' + e.v + ', Weight ' + e.w + '</title></path>'); }
   for (const e of R.E) if ((view.Ed.get(e.u + "-" + e.v)) === "rejected") { const c = e.cross; parts.push('<g stroke="#1E2B33" stroke-width="3.5" stroke-linecap="round"><path d="M' + (c.x - 9) + " " + (c.y - 9) + "L" + (c.x + 9) + " " + (c.y + 9) + "M" + (c.x + 9) + " " + (c.y - 9) + "L" + (c.x - 9) + " " + (c.y + 9) + '"/></g>'); }
   for (const e of R.E) parts.push('<text class="wlab" x="' + e.label.x + '" y="' + (e.label.y + 7.5) + '">' + e.w + '</text>'); // labels sit under vertices: a collision can hide a label, never a vertex name
   const tags = [];
@@ -450,25 +453,25 @@ function drawCanvas(tr, view) {
     if (s.s === "frontier") ring = 'stroke="#A0703B" stroke-width="4" stroke-dasharray="7 5"';
     if (s.res) ring = 'stroke="#D4281E" stroke-width="4"';
     if (s.tag) ring = 'stroke="#1E2B33" stroke-width="7"';
-    let g2 = '<g><title>Vertex ' + v + (isD ? ': ' + (s.d === null ? (exh ? 'Unreachable' : 'Not Reached') : 'distance ' + s.d) : '') + '</title>';
+    let g2 = '<g><title>Vertex ' + v + (isD ? ': ' + (s.d === null ? (exh ? UR : NR) : 'ระยะทาง ' + s.d) : '') + '</title>';
     if (s.res) g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (G.R + 8) + '" fill="none" stroke="#D4281E" stroke-width="3"/>';
     g2 += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + G.R + '" fill="' + fill + '" ' + ring + '/>';
     if (isD) {
       const dd = s.d === null ? "∞" : String(s.d);
       g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y - 4) + '" style="fill:' + txt + '">' + v + '</text><text class="vdist" x="' + p.x + '" y="' + (p.y + 21) + '" style="fill:' + txt + '">' + dd + '</text>';
     } else g2 += '<text class="vname" x="' + p.x + '" y="' + (p.y + 8) + '" style="fill:' + txt + '">' + v + '</text>';
-    if (s.tag) tags.push('<text class="vtag" x="' + R.tags[v].x + '" y="' + R.tags[v].y + '" style="paint-order:stroke;stroke:#EEF2F0;stroke-width:7px;stroke-linejoin:round">current</text>');
+    if (s.tag) tags.push('<text class="vtag" x="' + R.tags[v].x + '" y="' + R.tags[v].y + '" style="paint-order:stroke;stroke:#EEF2F0;stroke-width:7px;stroke-linejoin:round">ปัจจุบัน</text>');
     parts.push(g2 + '</g>');
   }
   parts.push(tags.join(""));
   const minW = Math.ceil(g.w * 0.93); // 22px text x 0.93 = 20.5px: the 20px floor holds at this scale
   $("main").style.setProperty("--need", (minW + 16) + "px"); layoutMain();
-  const hintHTML = '<p class="scrollhint" id="shint" hidden>Scroll the graph sideways.</p>';
-  const legend = isD ? '<p class="legend">∞ = ' + (exh ? "Unreachable" : "Not Reached") + '</p>' : "";
-  const st0 = R.stats, denseHint = (st0.following > 0 || st0.touching > 0 || st0.labelsBeside > 0 || st0.labelsCovered > 0) ? '<p class="dhint">Dense graph: edges run close together' + (st0.labelsBeside ? ' and some weights sit beside their edge' : '') + '.' + (st0.labelsCovered ? ' ' + st0.labelsCovered + ' are partly covered: open Edit graph text to read them.' : '') + '</p>' : "";
-  const keepLeft = $("canvas").scrollLeft, keepTop = $("canvas").scrollTop, srList = '<ul class="sr">' + R.E.map(e => '<li>Edge ' + e.u + ' to ' + e.v + ', weight ' + e.w + '</li>').join("") + '</ul>';
+  const hintHTML = '<p class="scrollhint" id="shint" hidden>เลื่อนกราฟไปทางซ้าย-ขวาเพื่อดูทั้งหมด</p>';
+  const legend = isD ? '<p class="legend">∞ = ' + (exh ? UR + " (Unreachable)" : NR + " (Not Reached)") + '</p>' : "";
+  const st0 = R.stats, denseHint = (st0.following > 0 || st0.touching > 0 || st0.labelsBeside > 0 || st0.labelsCovered > 0) ? '<p class="dhint">กราฟหนาแน่น: Edge บางเส้นอยู่ชิดกัน' + (st0.labelsBeside ? ' และ Weight บางค่าอยู่ข้างเส้น' : '') + (st0.labelsCovered ? ' มี ' + st0.labelsCovered + ' ค่าถูกบังบางส่วน: เปิด "แก้ไขข้อมูลกราฟ" เพื่ออ่านค่าทั้งหมด' : '') + '</p>' : "";
+  const keepLeft = $("canvas").scrollLeft, keepTop = $("canvas").scrollTop, srList = '<ul class="sr">' + R.E.map(e => '<li>Edge ' + e.u + ' ถึง ' + e.v + ', Weight ' + e.w + '</li>').join("") + '</ul>';
   $("cnotes").innerHTML = legend + denseHint; $("chint").innerHTML = hintHTML;
-  $("canvas").innerHTML = '<svg role="img" aria-label="Graph with ' + tr.n + ' vertices and ' + tr.edges.length + ' edges, fixed grid layout" viewBox="0 ' + g.vy0 + ' ' + g.w + ' ' + g.vh + '" style="min-width:' + minW + 'px">' + parts.join("") + '</svg>' + srList;
+  $("canvas").innerHTML = '<svg role="img" aria-label="กราฟมี ' + tr.n + ' Vertex และ ' + tr.edges.length + ' Edge จัดวางตามตารางคงที่" viewBox="0 ' + g.vy0 + ' ' + g.w + ' ' + g.vh + '" style="min-width:' + minW + 'px">' + parts.join("") + '</svg>' + srList;
   $("canvas").scrollLeft = keepLeft; $("canvas").scrollTop = keepTop;
   $("shint").hidden = !($("canvas").scrollWidth > $("canvas").clientWidth + 2);
   return R;
@@ -482,11 +485,11 @@ function stripBuild(tr, host) {
   const vs = [...vals].sort((a, b) => a - b), maxD = vs[vs.length - 1] || 0, PADL = 28;
   const avail = Math.max(host.clientWidth, 280), ux = maxD > 0 ? Math.max(30, (avail - 2 * PADL - 8) / maxD) : 0;
   const W = Math.ceil(2 * PADL + maxD * ux + 8), axisY = 24 + maxStack * 40 + 6, H = axisY + 40;
-  let h = '<svg role="img" aria-label="Distance contour strip" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+  let h = '<svg role="img" aria-label="แถบเส้นชั้นระยะทาง" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
   h += '<line x1="' + PADL + '" x2="' + (W - 8) + '" y1="' + axisY + '" y2="' + axisY + '" stroke="#1E2B33" stroke-width="1"/>';
   vs.forEach(d => { const x = PADL + d * ux; h += '<line x1="' + x + '" x2="' + x + '" y1="6" y2="' + (axisY + 6) + '" stroke="#1E2B33" stroke-opacity=".28" stroke-width="1"/><text class="tk" x="' + x + '" y="' + (axisY + 28) + '">' + d + "</text>"; });
   for (let v = 0; v < tr.n; v++) h += '<g class="mk" id="mk' + v + '" style="display:none"><circle r="17"/><text y="7">' + v + "</text></g>";
-  host.innerHTML = '<div class="stripwrap">' + h + "</svg></div>" + (W > host.clientWidth + 2 ? '<p class="scrollhint">Scroll the strip sideways: more distances are off to the right.</p>' : "");
+  host.innerHTML = '<div class="stripwrap">' + h + "</svg></div>" + (W > host.clientWidth + 2 ? '<p class="scrollhint">เลื่อนแถบระยะทางไปทางขวาเพื่อดูค่าที่เหลือ</p>' : "");
   strip = { id: tr.id, ux, PADL, axisY, node: host.firstChild };
 }
 function stripUpdate(tr, i, host) {
@@ -506,88 +509,88 @@ function stripUpdate(tr, i, host) {
 }
 
 /* ---------------- side panel ---------------- */
-const chips = (arr, fn) => '<div class="chips q">' + (arr.length ? arr.map(fn).join("") : '<span class="muted">empty</span>') + "</div>";
+const chips = (arr, fn) => '<div class="chips q">' + (arr.length ? arr.map(fn).join("") : '<span class="muted">ว่าง</span>') + "</div>";
 const edgeTxt = e => e[0] + "–" + e[1] + " (" + e[2] + ")";
 function captionOf(tr, ev) {
   const f = ev.focus, p = tr.params, st = ev.state;
   switch (tr.algo + ":" + ev.type) {
-    case "dfs:init": return "Start at vertex " + p.start + ". Push it on the stack.";
-    case "dfs:visit": return "Visit vertex " + f.node + (f.parent !== null ? " from " + f.parent : "") + ". Push " + (f.pushed.length ? f.pushed.join(", ") : "nothing") + " (unvisited neighbours).";
-    case "dfs:skip": return "Pop vertex " + f.node + ": already visited, skip it.";
-    case "bfs:init": return "Start at vertex " + p.start + ". Put it in the queue.";
-    case "bfs:dequeue": return "Take vertex " + f.node + " from the front of the queue.";
-    case "bfs:discover": return "Discover vertex " + f.node + " from " + f.from + " (weight " + f.w + "). Add it to the queue.";
-    case "dijkstra:init": return "Distance to " + p.start + " is 0. Every other vertex is ∞ (Not Reached).";
-    case "dijkstra:settle": return "Settle vertex " + f.node + " at distance " + f.d + ". It is now final.";
-    case "dijkstra:skip_stale": return "Skip a stale queue entry for vertex " + f.node + ": distance " + f.d + " was already improved.";
-    case "dijkstra:relax": return "Relax " + f.from + " → " + f.to + " (weight " + f.w + "): candidate " + f.candidate + " against " + (f.old === null ? "∞" : f.old) + (f.improved ? ", improved." : ", no change.");
-    case "dijkstra:stop": return "Stop: destination " + f.node + " is settled. Distances still ∞ are Not Reached, not unreachable.";
-    case "prim:init": return "Start the tree at vertex " + p.start + ".";
-    case "prim:add": return "Add edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + ") to the tree.";
-    case "prim:skip": return "Skip edge " + f.edge[0] + "–" + f.edge[1] + ": both ends are already in the tree.";
-    case "kruskal:init": return "Sort all edges by weight, then examine them in order.";
-    case "kruskal:accept": return "Accept edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + "): it joins two components.";
-    case "kruskal:reject": return "Reject edge " + f.edge[0] + "–" + f.edge[1] + " (weight " + f.edge[2] + "): it would close a cycle.";
+    case "dfs:init": return `เริ่มที่ Vertex ${p.start} แล้วใส่ลงใน Stack`;
+    case "dfs:visit": return `เยี่ยม Vertex ${f.node}` + (f.parent !== null ? ` จาก ${f.parent}` : "") + (f.pushed.length ? ` แล้วใส่ ${f.pushed.join(", ")} (เพื่อนบ้านที่ยังไม่เคยเยี่ยม) ลงใน Stack` : " ไม่มีเพื่อนบ้านใหม่ให้ใส่ลงใน Stack");
+    case "dfs:skip": return `ดึง Vertex ${f.node} ออกจาก Stack: เคยเยี่ยมแล้ว จึงข้าม`;
+    case "bfs:init": return `เริ่มที่ Vertex ${p.start} แล้วใส่ลงใน Queue`;
+    case "bfs:dequeue": return `นำ Vertex ${f.node} ออกจากหัว Queue`;
+    case "bfs:discover": return `พบ Vertex ${f.node} จาก ${f.from} (Weight ${f.w}) แล้วใส่ลงใน Queue`;
+    case "dijkstra:init": return `ระยะทางไป Vertex ${p.start} คือ 0 ส่วน Vertex อื่นเป็น ∞ (${NR})`;
+    case "dijkstra:settle": return `ยืนยัน Vertex ${f.node} ที่ระยะทาง ${f.d} ค่านี้ถือว่าสิ้นสุดแล้ว`;
+    case "dijkstra:skip_stale": return `ข้ามรายการเก่าของ Vertex ${f.node} ใน Priority Queue: ระยะทาง ${f.d} ถูกแทนที่ด้วยค่าที่ดีกว่าแล้ว`;
+    case "dijkstra:relax": return `Relax ${f.from} → ${f.to} (Weight ${f.w}): ค่าใหม่ ${f.candidate} เทียบกับค่าเดิม ${f.old === null ? "∞" : f.old} — ` + (f.improved ? "ปรับปรุงให้ดีขึ้น" : "ไม่เปลี่ยนแปลง");
+    case "dijkstra:stop": return `หยุด: ยืนยัน Vertex ปลายทาง ${f.node} แล้ว Vertex ที่ยังเป็น ∞ คือ "${NR}" ไม่ได้แปลว่า "${UR}"`;
+    case "prim:init": return `เริ่มสร้างต้นไม้ที่ Vertex ${p.start}`;
+    case "prim:add": return `เพิ่ม Edge ${f.edge[0]}–${f.edge[1]} (Weight ${f.edge[2]}) เข้าต้นไม้`;
+    case "prim:skip": return `ข้าม Edge ${f.edge[0]}–${f.edge[1]}: ปลายทั้งสองอยู่ในต้นไม้แล้ว`;
+    case "kruskal:init": return "เรียง Edge ตาม Weight แล้วพิจารณาทีละเส้น";
+    case "kruskal:accept": return `รับ Edge ${f.edge[0]}–${f.edge[1]} (Weight ${f.edge[2]}): เชื่อมสองกลุ่มเข้าด้วยกัน`;
+    case "kruskal:reject": return `ไม่รับ Edge ${f.edge[0]}–${f.edge[1]} (Weight ${f.edge[2]}): จะเกิดวงจร (Cycle)`;
   }
   if (ev.type === "done") {
     if (tr.algo === "dijkstra") {
       const nr = st.dist.filter(d => d === null).length;
-      if (ev.result.path.length) return "Done: shortest path to " + p.end + " found, total " + ev.result.total + "." + (nr ? " The search stopped at the destination, so " + nr + " vertices stay Not Reached." : "");
-      return "No path: vertex " + p.end + " is Unreachable from " + p.start + ". The queue emptied, so " + nr + " vertices are Unreachable.";
+      if (ev.result.path.length) return `เสร็จสิ้น: พบ Shortest Path ไป Vertex ${p.end} น้ำหนักรวม ${ev.result.total}` + (nr ? ` การค้นหาหยุดที่ปลายทาง จึงยังมี ${nr} Vertex ที่${NR}` : "");
+      return `ไม่พบเส้นทาง: Vertex ${p.end} ${UR}เมื่อเริ่มจาก Vertex ${p.start} เพราะ Priority Queue ว่างแล้ว จึงมี ${nr} Vertex ที่${UR}`;
     }
-    if (tr.algo === "prim") return ev.result.complete ? "Tree complete: total weight " + ev.result.total + "." : "Heap is empty. " + ev.result.unreached.length + " vertices are Unreachable from " + p.start + ".";
-    if (tr.algo === "kruskal") return ev.result.is_forest ? "Forest complete: " + ev.result.components + " components, total weight " + ev.result.total + "." : "Tree complete: total weight " + ev.result.total + ".";
-    return "Finished: visited " + ev.result.order.length + " vertices.";
+    if (tr.algo === "prim") return ev.result.complete ? `ต้นไม้ครบแล้ว น้ำหนักรวม ${ev.result.total}` : `Priority Queue ว่างแล้ว มี ${ev.result.unreached.length} Vertex ที่${UR}เมื่อเริ่มจาก Vertex ${p.start}`;
+    if (tr.algo === "kruskal") return ev.result.is_forest ? `ได้ Forest ${ev.result.components} กลุ่ม น้ำหนักรวม ${ev.result.total}` : `ต้นไม้ครบแล้ว น้ำหนักรวม ${ev.result.total}`;
+    return `เสร็จสิ้น: เยี่ยมแล้ว ${ev.result.order.length} Vertex`;
   }
   return ev.type;
 }
 function resultOf(tr, ev) {
   const st = ev.state, done = ev.type === "done";
-  if (tr.algo === "dfs" || tr.algo === "bfs") return "<b>Visit order</b> " + (st.order.join(", ") || "none") + (done ? "" : " …");
+  if (tr.algo === "dfs" || tr.algo === "bfs") return "<b>ลำดับการเยี่ยม</b> " + (st.order.join(", ") || "ยังไม่มี") + (done ? "" : " …");
   if (tr.algo === "dijkstra") {
-    if (!done) return "<b>Running result</b> Path from " + tr.params.start + " to " + tr.params.end + " is not final yet.";
-    const r = ev.result; return r.path.length ? '<b>Shortest path</b> <span class="red">' + r.path.join(" → ") + "</span>, total <span class=\"red\">" + r.total + "</span>" : "<b>No path</b> to " + tr.params.end + ".";
+    if (!done) return `<b>ผลระหว่างรัน</b> เส้นทางจาก Vertex ${tr.params.start} ไป Vertex ${tr.params.end} ยังไม่เสร็จสมบูรณ์`;
+    const r = ev.result; return r.path.length ? '<b>Shortest Path</b> <span class="red">' + r.path.join(" → ") + '</span> น้ำหนักรวม <span class="red">' + r.total + "</span>" : `<b>ไม่พบเส้นทาง</b> ไป Vertex ${tr.params.end}`;
   }
   const tot = st.total, c = done ? ' class="red"' : "";
-  let label = "MST so far";
-  if (done) label = tr.algo === "prim" ? (ev.result.complete ? "Minimum spanning tree" : "Tree from " + tr.params.start + " (other vertices unreachable)") : (ev.result.is_forest ? "Minimum spanning forest" : "Minimum spanning tree");
-  return "<b>" + label + "</b> <span" + c + ">" + st.mst.length + " edges, total " + tot + "</span>";
+  let label = "MST ณ ตอนนี้";
+  if (done) label = tr.algo === "prim" ? (ev.result.complete ? "Minimum Spanning Tree (MST)" : `ต้นไม้จาก Vertex ${tr.params.start} (Vertex อื่น${UR})`) : (ev.result.is_forest ? "Minimum Spanning Forest" : "Minimum Spanning Tree (MST)");
+  return "<b>" + label + "</b> <span" + c + ">" + st.mst.length + " Edge น้ำหนักรวม " + tot + "</span>";
 }
 function sideHTML(tr, i, view) {
   const ev = tr.steps[i], st = ev.state, a = tr.algo; let h = "";
-  h += '<p class="caption">' + esc(captionOf(tr, ev)) + "</p>";
-  h += '<p class="result">' + resultOf(tr, ev) + "</p>";
+  h += '<p class="caption">' + nb(esc(captionOf(tr, ev))) + "</p>";
+  h += '<p class="result">' + nb(resultOf(tr, ev)) + "</p>";
   if (a === "dfs") {
-    h += "<h2>Stack (top at right)</h2>" + chips(st.stack, (x, k) => '<span class="chip' + (k === st.stack.length - 1 ? " cur" : "") + '">' + x[0] + '<span class="muted"> ←' + (x[1] === null ? "start" : x[1]) + "</span></span>");
-    h += "<h2>Tree edges</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+    h += "<h2>Stack (ด้านบนอยู่ทางขวา)</h2>" + chips(st.stack, (x, k) => '<span class="chip' + (k === st.stack.length - 1 ? " cur" : "") + '">' + x[0] + '<span class="muted"> ←' + (x[1] === null ? "เริ่ม" : x[1]) + "</span></span>");
+    h += "<h2>Edge ของต้นไม้</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
   } else if (a === "bfs") {
-    h += "<h2>Queue (front at left)</h2>" + chips(st.queue, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x + "</span>");
-    h += "<h2>Tree edges</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+    h += "<h2>Queue (หัวแถวอยู่ทางซ้าย)</h2>" + chips(st.queue, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x + "</span>");
+    h += "<h2>Edge ของต้นไม้</h2>" + chips(st.tree_edges, e => '<span class="chip">' + edgeTxt(e) + "</span>");
   } else if (a === "dijkstra") {
-    h += "<h2>Priority queue (distance, vertex)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ", " + x[1] + "</span>");
-    h += "<h2>Distance contour strip</h2><div id=\"stripHost\"></div>";
-    h += "<h2>Distance table</h2><div class=\"scroll\"><table><thead><tr><th>Vertex</th><th>Distance</th><th>Status</th><th>Parent</th></tr></thead><tbody>";
+    h += "<h2>Priority Queue (ระยะทาง, Vertex)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ", " + x[1] + "</span>");
+    h += "<h2>แถบเส้นชั้นระยะทาง</h2><div id=\"stripHost\"></div>";
+    h += "<h2>ตารางระยะทาง</h2><div class=\"scroll\"><table><thead><tr><th>Vertex</th><th>ระยะทาง</th><th>สถานะ</th><th>มาจาก</th></tr></thead><tbody>";
     const path = ev.type === "done" ? ev.result.path : [];
     for (let v = 0; v < tr.n; v++) {
       const d = st.dist[v], cur = view.V[v].tag, onP = path.includes(v);
-      h += '<tr class="' + (cur ? "cur " : "") + (onP ? "path" : "") + '"><td class="n">' + v + '</td><td class="n">' + (d === null ? "∞" : d) + "</td><td>" + distStatus(tr, i, v) + (onP ? ", on path" : "") + '</td><td class="n">' + (st.parent[v] === null ? "–" : st.parent[v]) + "</td></tr>";
+      h += '<tr class="' + (cur ? "cur " : "") + (onP ? "path" : "") + '"><td class="n">' + v + '</td><td class="n">' + (d === null ? "∞" : d) + "</td><td>" + distStatus(tr, i, v) + (onP ? ", อยู่บนเส้นทาง" : "") + '</td><td class="n">' + (st.parent[v] === null ? "–" : st.parent[v]) + "</td></tr>";
     }
     h += "</tbody></table></div>";
   } else if (a === "prim") {
-    h += "<h2>Priority queue (weight: u–v)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ": " + x[1] + "–" + x[2] + "</span>");
-    h += "<h2>In tree</h2>" + chips(st.in_tree, x => '<span class="chip ok">' + x + "</span>");
-    h += "<h2>MST edges</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>") + '<p class="muted" style="margin:6px 0 0">No distance table: Prim reports edges, not distances.</p>';
+    h += "<h2>Priority Queue (Weight: u–v)</h2>" + chips(st.heap, (x, k) => '<span class="chip' + (k === 0 ? " cur" : "") + '">' + x[0] + ": " + x[1] + "–" + x[2] + "</span>");
+    h += "<h2>Vertex ที่อยู่ในต้นไม้</h2>" + chips(st.in_tree, x => '<span class="chip ok">' + x + "</span>");
+    h += "<h2>Edge ของ MST</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>") + '<p class="muted" style="margin:6px 0 0">Prim ไม่มีตารางระยะทาง: แสดงเป็น Edge ไม่ใช่ระยะทาง</p>';
   } else {
-    h += "<h2>Sorted edges</h2><div class=\"scroll\"><div class=\"chips\" style=\"padding:6px 0\">" + st.edges.map((e, k) => '<span class="chip' + (k === ev.focus.index && ev.type !== "done" ? " cur" : "") + (st.decisions[k] === "accept" ? " ok" : st.decisions[k] === "reject" ? " no" : "") + '">' + e[2] + ": " + e[0] + "–" + e[1] + "</span>").join("") + "</div></div>";
-    h += "<h2>Union-Find components</h2>" + chips(st.components, c => '<span class="chip wrap' + (c.length > 1 ? " ok" : "") + '">{' + c.join(", ") + "}</span>");
-    h += "<h2>MST edges</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>");
+    h += "<h2>Edge เรียงตาม Weight</h2><div class=\"scroll\"><div class=\"chips\" style=\"padding:6px 0\">" + st.edges.map((e, k) => '<span class="chip' + (k === ev.focus.index && ev.type !== "done" ? " cur" : "") + (st.decisions[k] === "accept" ? " ok" : st.decisions[k] === "reject" ? " no" : "") + '">' + e[2] + ": " + e[0] + "–" + e[1] + "</span>").join("") + "</div></div>";
+    h += "<h2>กลุ่ม Union-Find</h2>" + chips(st.components, c => '<span class="chip wrap' + (c.length > 1 ? " ok" : "") + '">{' + c.join(", ") + "}</span>");
+    h += "<h2>Edge ของ MST</h2>" + chips(st.mst, e => '<span class="chip">' + edgeTxt(e) + "</span>");
   }
   return h;
 }
 function bandHTML(tr, i) {
-  const ev = tr.steps[i], word = (ev.type === "done" && isExhaustive(tr)) ? "Unreachable" : "Not Reached", list = [];
+  const ev = tr.steps[i], word = (ev.type === "done" && isExhaustive(tr)) ? UR : NR, list = [];
   ev.state.dist.forEach((d, v) => { if (d === null) list.push(v); });
-  return '<div class="band"><span class="lbl">' + word + '</span><span class="mono">∞</span>' + (list.length ? list.map(v => '<span class="chip">' + v + "</span>").join("") : '<span class="muted">none</span>') + "</div>";
+  return '<div class="band"><span class="lbl">' + word + '</span><span class="mono">∞</span>' + (list.length ? list.map(v => '<span class="chip">' + v + "</span>").join("") : '<span class="muted">ไม่มี</span>') + "</div>";
 }
 
 /* ---------------- render ---------------- */
@@ -618,15 +621,15 @@ function renderParams() { // rebuilt only when the algorithm or n changes, so th
   const needS = S.algo !== "kruskal", needE = S.algo === "dijkstra", host = $("params"), key = S.algo + "|" + S.n, mx = S.n ? ' max="' + (S.n - 1) + '"' : "";
   if (host.dataset.key !== key) {
     host.dataset.key = key; let ph = "";
-    if (needS) ph += '<label for="pStart">Start Vertex <span class="fld"><input id="pStart" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
-    if (needE) ph += '<label for="pEnd">Destination Vertex <span class="fld"><input id="pEnd" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
-    if (!needS) ph += '<span class="none">Kruskal uses no start or destination vertex.</span>';
+    if (needS) ph += '<label for="pStart">Vertex เริ่มต้น <span class="fld"><input id="pStart" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (needE) ph += '<label for="pEnd">Vertex ปลายทาง <span class="fld"><input id="pEnd" type="number" step="1" min="0"' + mx + ' inputmode="numeric"><span class="rng"></span></span></label>';
+    if (!needS) ph += '<span class="none">Kruskal ไม่ต้องระบุ Vertex เริ่มต้นหรือปลายทาง</span>';
     host.innerHTML = ph;
   }
   const ps = $("pStart"), pe = $("pEnd"), bad = k => !!(S.error && (S.error.code === "invalid_vertex" || S.error.code === "bad_request") && S.vertexBad === k);
   if (ps) { if (document.activeElement !== ps) ps.value = Number.isNaN(S.start) ? "" : S.start; ps.setAttribute("aria-invalid", String(bad("start"))); }
   if (pe) { if (document.activeElement !== pe) pe.value = Number.isNaN(S.end) ? "" : S.end; pe.setAttribute("aria-invalid", String(bad("end"))); }
-  document.querySelectorAll("#params .rng").forEach(r => { r.textContent = S.n ? "0–" + (S.n - 1) : ""; r.title = "Valid vertex numbers"; });
+  document.querySelectorAll("#params .rng").forEach(r => { r.textContent = S.n ? "0–" + (S.n - 1) : ""; r.title = "หมายเลข Vertex ที่ใช้ได้"; });
 }
 function render() {
   document.querySelectorAll("#tabs button").forEach(t => { const on = t.dataset.a === S.algo; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
@@ -634,13 +637,13 @@ function render() {
   renderParams();
   // banner and warnings
   const b = $("banner");
-  if (S.error) { b.hidden = false; setText(b, "Error: " + (S.error.line != null && !/^Line \d/i.test(S.error.message_en) ? "Line " + S.error.line + ": " : "") + S.error.message_en + (S.error.reason ? " (" + S.error.reason + ")" : "") + (S.keptRun ? ". Not applied: showing the last valid run." : "")); } else b.hidden = true;
-  const w = $("warns"), ws = S.trace ? S.trace.warnings_en : [];
-  if (ws.length) { w.hidden = false; w.textContent = "Warnings: " + ws.join("; "); } else w.hidden = true;
+  if (S.error) { b.hidden = false; setText(b, "ข้อผิดพลาด: " + (S.error.line != null && !/บรรทัด|^Line \d/i.test(S.error.message) ? "บรรทัด " + S.error.line + ": " : "") + S.error.message + (S.error.reason ? " (รหัส " + S.error.reason + ")" : "") + (S.keptRun ? " — ยังไม่ได้ใช้ค่านี้ แสดงผลการรันล่าสุดที่ถูกต้องอยู่" : "")); } else b.hidden = true;
+  const w = $("warns"), ws = S.trace ? S.trace.warnings : [];
+  if (ws.length) { w.hidden = false; w.textContent = "คำเตือน: " + ws.join("; "); } else w.hidden = true;
   const tr = S.trace;
   if (!tr) {
     $("cnotes").innerHTML = ""; $("chint").innerHTML = "";
-    $("canvas").innerHTML = S.loading ? '<p class="empty" aria-busy="true">Loading…</p>' : '<p class="empty">No graph to draw. Fix the graph text or choose another sample.</p>'; $("side").innerHTML = "";
+    $("canvas").innerHTML = S.loading ? '<p class="empty" aria-busy="true">กำลังโหลด…</p>' : '<p class="empty">ไม่มีกราฟให้แสดง แก้ไขข้อมูลกราฟหรือเลือกกราฟตัวอย่างอื่น</p>'; $("side").innerHTML = "";
     $("count").textContent = ""; $("live").textContent = ""; ["bBack", "bPlay", "bNext", "bRestart"].forEach(id => dis(id, true)); return;
   }
   const view = viewOf(tr, S.step), R = drawCanvas(tr, view);
@@ -654,15 +657,15 @@ function render() {
     if (strip && strip.id === tr.id && strip.node) host.appendChild(strip.node); else { strip = null; stripBuild(tr, host); } // keep the strip DOM alive so markers glide
     stripUpdate(tr, S.step, host);
     host.querySelectorAll(".scrollhint").forEach(x => x.remove());
-    if (strip.node.scrollWidth > strip.node.clientWidth + 2) host.insertAdjacentHTML("beforeend", '<p class="scrollhint">Scroll the strip sideways: more distances are off to the right.</p>');
+    if (strip.node.scrollWidth > strip.node.clientWidth + 2) host.insertAdjacentHTML("beforeend", '<p class="scrollhint">เลื่อนแถบระยะทางไปทางขวาเพื่อดูค่าที่เหลือ</p>');
     host.insertAdjacentHTML("beforeend", bandHTML(tr, S.step));
   }
   const sc = document.querySelector("#side .scroll"), cur = sc && sc.querySelector("tr.cur");
   if (sc) { sc.scrollTop = keepTop; if (cur && (cur.offsetTop < sc.scrollTop + 30 || cur.offsetTop > sc.scrollTop + sc.clientHeight - 40)) sc.scrollTop = Math.max(0, cur.offsetTop - sc.clientHeight / 2); }
   const last = tr.steps.length - 1;
-  $("count").textContent = "Step " + (S.step + 1) + " of " + tr.steps.length;
+  $("count").textContent = "ขั้นที่ " + (S.step + 1) + " จาก " + tr.steps.length;
   dis("bBack", S.step === 0); dis("bRestart", S.step === 0); dis("bNext", S.step === last); dis("bPlay", false);
-  $("bPlay").textContent = S.playing ? "Pause" : "Play";
+  $("bPlay").textContent = S.playing ? "หยุดชั่วคราว" : "เล่น";
 }
 /* ---------------- playback ---------------- */
 function stop() { S.playing = false; if (S.timer) { clearInterval(S.timer); S.timer = null; } }
@@ -677,6 +680,7 @@ function play() {
 
 /* ---------------- wiring ---------------- */
 let SAMPLES = [];
+const INVALID_SAMPLES = new Set(["test8_bad_range.txt", "test9_bad_count.txt", "test10_bad_negative.txt", "test11_bad_number.txt"]); // deliberate invalid-input examples; only the dropdown label changes, the value stays the file name
 function loadSample(name) {
   const smp = SAMPLES.find(x => x.name === name); if (!smp) return;
   S.sample = name; S.text = smp.text; $("gtext").value = smp.text;
@@ -695,7 +699,7 @@ $("params").addEventListener("change", e => {
   const t = e.target; if (t.type !== "number") return;
   const val = t.value === "" ? NaN : Number(t.value); S.vertexBad = t.id === "pStart" ? "start" : "end";
   if (t.id === "pStart") S.start = val; else S.end = val;
-  if (Number.isNaN(val)) { S.error = { code: "bad_request", message_en: "Enter a whole number for the vertex", reason: null, line: null }; S.vertexError = true; S.keptRun = !!S.trace; render(); return; }
+  if (Number.isNaN(val)) { S.error = { code: "bad_request", message: "กรอกหมายเลข Vertex เป็นจำนวนเต็ม", message_en: "Enter a whole number for the vertex", reason: null, line: null }; S.vertexError = true; S.keptRun = !!S.trace; render(); return; }
   refresh(false);
 });
 $("bBack").addEventListener("click", () => { if (!enabled("bBack")) return; stop(); go(S.step - 1); });
@@ -704,15 +708,15 @@ $("bRestart").addEventListener("click", () => { if (!enabled("bRestart")) return
 $("bPlay").addEventListener("click", () => { if (enabled("bPlay")) play(); });
 let resizeTimer = null, lastWidth = innerWidth;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; layoutMain(); if (S.trace) { if (S.trace.algo === "dijkstra") strip = null; render(); } }, 150); });
-$("gtBtn").addEventListener("click", () => { const box = $("gtbox"); box.hidden = !box.hidden; $("gtBtn").setAttribute("aria-expanded", String(!box.hidden)); $("gtBtn").textContent = box.hidden ? "Edit graph text" : "Hide graph text"; });
+$("gtBtn").addEventListener("click", () => { const box = $("gtbox"); box.hidden = !box.hidden; $("gtBtn").setAttribute("aria-expanded", String(!box.hidden)); $("gtBtn").textContent = box.hidden ? "แก้ไขข้อมูลกราฟ" : "ซ่อนข้อมูลกราฟ"; });
 // deep links: ?sample=test1.txt&algo=dijkstra&start=0&end=4&step=9 (step may be "last")
 (async function init() {
   const q = new URLSearchParams(location.search);
   S.loading = true; render();
   try { const res = await fetch("/api/samples"); const data = await res.json(); if (!res.ok) throw new Error("samples"); SAMPLES = data.samples || []; }
-  catch (e) { SAMPLES = []; S.error = { code: "network", message_en: "Could not load the sample list. You can still enter graph text with Edit graph text.", reason: null, line: null }; }
+  catch (e) { SAMPLES = []; S.error = { code: "network", message: "โหลดรายการกราฟตัวอย่างไม่ได้ แต่ยังพิมพ์ข้อมูลกราฟเองได้ที่ \"แก้ไขข้อมูลกราฟ\"", message_en: "Could not load the sample list", reason: null, line: null }; }
   S.loading = false;
-  $("sample").innerHTML = SAMPLES.map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + "</option>").join("") + '<option value="" hidden>Your own graph text</option>';
+  $("sample").innerHTML = SAMPLES.map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + (INVALID_SAMPLES.has(x.name) ? " — ตัวอย่างข้อมูลไม่ถูกต้อง" : "") + "</option>").join("") + '<option value="" hidden>ข้อมูลกราฟที่พิมพ์เอง</option>';
   if (ALGOS.some(a => a[0] === q.get("algo"))) S.algo = q.get("algo");
   if (q.has("start")) S.start = Number(q.get("start")); if (q.has("end")) S.end = Number(q.get("end"));
   const first = SAMPLES.find(x => x.name === q.get("sample")) || SAMPLES.find(x => x.name === "test1.txt") || SAMPLES[0];
