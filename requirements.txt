@@ -1,0 +1,5 @@
+# ไม่ต้องติดตั้งไลบรารีเพิ่ม: ใช้เฉพาะ Python Standard Library (collections, heapq, os, sys, glob)
+# ใช้ได้กับ Python 3.8 ขึ้นไป (ทดสอบบน 3.12; ผู้พัฒนาใช้ 3.9 บน Windows)
+#
+# เฉพาะการสร้างรายงาน PDF ใหม่ (report/build_report.py) ต้องใช้:
+# weasyprint

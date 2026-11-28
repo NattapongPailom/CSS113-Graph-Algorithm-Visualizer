@@ -1,0 +1,15 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+
+# Virtual environment
+.venv/
+
+# Local design tooling and editor/agent settings (not part of the project)
+.impeccable/
+.claude/skills/
+.claude/settings.local.json
+.claude/agents/impeccable-*.md
