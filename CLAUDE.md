@@ -22,7 +22,8 @@ CSS113 project: a command-line food-delivery route planner. It reads an undirect
 
 ## Conventions
 - Keep to the standard library; do not add dependencies without asking.
-- User-facing text and docs are in Thai; match the existing language.
+- Thai is the primary language of the CSS113 website UI: navigation, buttons, labels, explanations, validation messages, and error messages. Keep standard English algorithm and technical terms (DFS, BFS, Dijkstra, Prim, Kruskal, Vertex, Edge, Weight, Shortest Path, Minimum Spanning Tree (MST), Queue, Stack, Priority Queue) as they are.
+- The CLI (`src/`) and project docs (README, work log, report) stay in Thai; match the existing language there.
 
 ## Model & Agent Governance
 
@@ -33,6 +34,6 @@ Sub-agents live in `.claude/agents/`: `fast-explorer` (haiku), `code-builder` (s
   - Delegate all heavy codebase searches, log reading, and git diff checks to `fast-explorer` (`haiku`).
   - Delegate approved implementation work to `code-builder` (`sonnet`).
   - Delegate complex system architecture, schema changes, security reviews, or multi-file root-cause debugging to `deep-architect` (`opus`) or Plan Mode (`opusplan`).
-- **Downward Trigger (Opus -> Sonnet):** When currently on Opus and the next step is mechanical implementation, styling, or multi-file batch edits, pause and output: `"เหมาะสมกับ Sonnet: พิจารณา /model sonnet"`
-- **Upward Trigger (Sonnet -> Opus/Plan Mode):** When currently on Sonnet outside Plan Mode and the user requests high-stakes architecture, complex database/API changes, security audits, or deep multi-file debugging, pause and output: `"งานนี้มีความซับซ้อนสูง: พิจารณาเข้า Plan Mode (Shift+Tab) หรือใช้ /model opus"` (skip for small fixes, when already on Opus/Plan Mode, or if declined once).
+- **Downward Trigger (Opus -> Sonnet):** When currently on Opus and the next step is mechanical implementation, styling, or multi-file batch edits, pause and output: `"Suitable for Sonnet: Consider /model sonnet"`
+- **Upward Trigger (Sonnet -> Opus/Plan Mode):** When currently on Sonnet outside Plan Mode and the user requests high-stakes architecture, complex database/API changes, security audits, or deep multi-file debugging, pause and output: `"This task is highly complex: consider entering Plan Mode (Shift+Tab) or using /model opus."` (skip for small fixes, when already on Opus/Plan Mode, or if declined once).
 - **Context Hygiene & Token Warning:** Warn the user when session context approaches 150,000–200,000 tokens so they can summarize a handoff and run `/clear`. Remind the user to run `/clear` after completing each discrete subtask.

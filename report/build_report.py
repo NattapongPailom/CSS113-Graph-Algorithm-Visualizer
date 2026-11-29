@@ -95,20 +95,21 @@ Dijkstra หาเส้นทางส่งที่เร็วที่ส�
 <p>โปรแกรมแบ่งเป็น 3 ส่วนตามโจทย์: <b>รับข้อมูล</b> (<code>src/input_loader.py</code> อ่านไฟล์และตรวจความถูกต้อง) → <b>ประมวลผล</b> (<code>src/algorithms.py</code> ฟังก์ชันอัลกอริทึมที่ไม่พิมพ์อะไรเอง คืนเฉพาะผลลัพธ์) →
 <b>แสดงผล</b> (<code>src/main.py</code> เมนู คำสั่ง และการจัดรูปแบบผลลัพธ์) การแยกส่วนทำให้ทดสอบอัลกอริทึมแยกจากการแสดงผลได้ (ชุดทดสอบเรียกฟังก์ชันใน <code>algorithms.py</code> โดยตรง)</p>
 <table><tr><th>โครงสร้างข้อมูล</th><th>ใช้ที่</th><th>เหตุผลที่เลือก</th></tr>
-<tr><td>Adjacency list (dict: จุดยอด → [(เพื่อนบ้าน, w)] เรียงตามเลขเพื่อนบ้าน)</td><td>ทุกอัลกอริทึม</td><td>ใช้หน่วยความจำ O(N+M) เหมาะกับกราฟเบาบาง และการเรียงทำให้ลำดับ DFS/BFS แน่นอนทุกครั้ง</td></tr>
+<tr><td>Adjacency list (dict: จุดยอด → [(เพื่อนบ้าน, w)] เรียงตามเลขเพื่อนบ้าน)</td><td>ทุกอัลกอริทึม</td><td>ใช้หน่วยความจำ O(V+E) เหมาะกับกราฟเบาบาง และการเรียงทำให้ลำดับ DFS/BFS แน่นอนทุกครั้ง</td></tr>
 <tr><td>Stack (list)</td><td>DFS</td><td>แทน recursion จึงไม่ล้นเมื่อกราฟลึก (ทดสอบ N=20000 ที่ recursion limit 200)</td></tr>
 <tr><td>Queue (deque)</td><td>BFS</td><td>เข้าก่อนออกก่อน ไล่สำรวจเป็นระดับ</td></tr>
-<tr><td>Priority Queue (heapq)</td><td>Dijkstra, Prim</td><td>ดึงรายการน้ำหนักน้อยสุดใน O(log n) ใช้ lazy deletion (ข้ามรายการเก่า) แทนการลดค่าในกอง</td></tr>
-<tr><td>Union-Find (path compression + union by size)</td><td>Kruskal</td><td>ตรวจว่าเส้นใหม่ทำให้เกิดวงกลมหรือไม่ได้เร็วเกือบ O(1)</td></tr>
+<tr><td>Priority Queue (heapq)</td><td>Dijkstra, Prim</td><td>ดึงรายการน้ำหนักน้อยสุดใน O(log E) = O(log V) ใช้ lazy deletion (ข้ามรายการเก่า) แทนการลดค่าในกอง</td></tr>
+<tr><td>Union-Find (path compression + union by size)</td><td>Kruskal</td><td>ตรวจว่าเส้นใหม่ทำให้เกิดวงกลมหรือไม่ ใช้เวลาเฉลี่ยต่อครั้งเป็น α(V) (เติบโตช้ามาก เกือบ O(1))</td></tr>
 <tr><td>รายการเส้น [(u, v, w)] เรียงตามน้ำหนัก</td><td>Kruskal</td><td>เสมอกันเรียงตาม (u, v) ให้ผลแน่นอน</td></tr></table>
 
 <h2>4. อัลกอริทึม</h2>
-<table><tr><th>อัลกอริทึม</th><th>แนวคิด</th><th>เวลา</th></tr>
-<tr><td>DFS</td><td>pop จุดจาก stack ถ้ายังไม่เคยเยี่ยมให้เยี่ยมและบันทึกเส้นจากจุดพ่อ แล้ว push เพื่อนบ้านแบบกลับด้านเพื่อให้ได้ลำดับเดียวกับ DFS แบบ recursive</td><td>O(N+M)</td></tr>
-<tr><td>BFS</td><td>เข้าคิวพร้อมทำเครื่องหมายตอนค้นพบ บันทึกเส้นต้นไม้ตอนค้นพบจุดใหม่</td><td>O(N+M)</td></tr>
-<tr><td>Dijkstra</td><td>ดึงจุดที่ระยะน้อยสุดจากกอง ปรับระยะเพื่อนบ้าน (relax) และหยุดเมื่อถึงปลายทาง ไปไม่ถึงจะรายงานว่าไม่มีเส้นทาง</td><td>O(M log M)</td></tr>
-<tr><td>Prim</td><td>เริ่มจากจุดที่ระบุ เก็บเส้นที่ออกจากต้นไม้ในกอง เลือกเส้นถูกสุดที่ไปจุดใหม่ และข้ามเส้นที่ปลายทางอยู่ในต้นไม้แล้ว</td><td>O(M log M)</td></tr>
-<tr><td>Kruskal</td><td>เรียงเส้นตามน้ำหนัก เลือกเส้นที่ Union-Find ระบุว่าเชื่อมคนละชุด หยุดเมื่อครบ N-1 เส้น</td><td>O(M log M)</td></tr></table>
+<p>ในตารางนี้ V = จำนวนจุดยอด (N ในไฟล์) และ E = จำนวนเส้นเชื่อม (M ในไฟล์) ค่าเป็นกรณีเลวร้ายสุดของโค้ดจริง ตัวอ่านไฟล์ตัดเส้นวนกลับจุดเดิมและเส้นซ้ำ จึงได้ E ≤ V(V−1)/2 และ log E ≤ 2 log V "พื้นที่เสริม" ไม่รวมกราฟ adjacency list ที่ใช้ O(V+E)</p>
+<table><tr><th>อัลกอริทึม</th><th>แนวคิด</th><th>เวลา</th><th>พื้นที่เสริม</th></tr>
+<tr><td>DFS</td><td>pop จุดจาก stack ถ้ายังไม่เคยเยี่ยมให้เยี่ยมและบันทึกเส้นจากจุดพ่อ แล้ว push เพื่อนบ้านแบบกลับด้านเพื่อให้ได้ลำดับเดียวกับ DFS แบบ recursive</td><td>O(V+E)</td><td>O(V+E) (stack มีรายการซ้ำของจุดเดียวกันได้ จึงถึง O(E))</td></tr>
+<tr><td>BFS</td><td>เข้าคิวพร้อมทำเครื่องหมายตอนค้นพบ บันทึกเส้นต้นไม้ตอนค้นพบจุดใหม่</td><td>O(V+E)</td><td>O(V)</td></tr>
+<tr><td>Dijkstra</td><td>ดึงจุดที่ระยะน้อยสุดจากกอง ปรับระยะเพื่อนบ้าน (relax) และหยุดเมื่อถึงปลายทาง ไปไม่ถึงจะรายงานว่าไม่มีเส้นทาง</td><td>O((V+E) log V)</td><td>O(V+E) (กองมีรายการเก่าค้างได้ถึง O(E))</td></tr>
+<tr><td>Prim</td><td>เริ่มจากจุดที่ระบุ เก็บเส้นที่ออกจากต้นไม้ในกอง เลือกเส้นถูกสุดที่ไปจุดใหม่ และข้ามเส้นที่ปลายทางอยู่ในต้นไม้แล้ว</td><td>O(E log V) (เฉพาะเส้นในส่วนที่เชื่อมกับจุดเริ่มต้น)</td><td>O(V+E)</td></tr>
+<tr><td>Kruskal</td><td>เรียงเส้นตามน้ำหนัก เลือกเส้นที่ Union-Find ระบุว่าเชื่อมคนละชุด หยุดเมื่อครบ V−1 เส้น</td><td>O(V + E log E) ซึ่งเขียนเป็นขอบเขตบน O(V + E log V) ได้ เพราะ E ≤ V² ทำให้ E log E ≤ 2E log V (ไม่ต้องเป็นกราฟเชื่อมต่อ)</td><td>O(V+E)</td></tr></table>
 <div class="two"><div><pre>dijkstra(adj, s, t):
   dist[s] = 0; push (0, s)
   while heap not empty:
@@ -157,7 +158,13 @@ python src/main.py tests/test1.txt                 # เปิดเมนู   
 
 <h2>8. การใช้ AI และแหล่งอ้างอิง</h2>
 <p><b>การใช้ AI:</b> ใช้ Claude (Anthropic) ช่วยร่างโครงสร้างโค้ด ชุดทดสอบ จัดรูปแบบโค้ดและเอกสาร และร่างรายงาน สมาชิกทั้ง 3 คนตรวจสอบ ทดสอบรันจริง และอธิบายการทำงานของโค้ดได้</p>
-<p><b>อ้างอิง:</b> Cormen, Leiserson, Rivest, Stein. <i>Introduction to Algorithms</i> (บท BFS/DFS, Minimum Spanning Trees, Single-Source Shortest Paths, Disjoint Sets) | Sedgewick &amp; Wayne. <i>Algorithms</i>, 4th ed. | เอกสารประกอบการสอนรายวิชา CSS113 | Python Documentation: <code>heapq</code>, <code>collections.deque</code></p>
+<p><b>อ้างอิง:</b></p>
+<ul>
+<li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. <i>Introduction to Algorithms</i>. MIT Press. (หัวข้อ BFS/DFS, Minimum Spanning Trees, Single-Source Shortest Paths, Disjoint Sets)</li>
+<li>Sedgewick, R., &amp; Wayne, K. (2011). <i>Algorithms</i> (4th ed.). Addison-Wesley Professional. (หัวข้อ 1.5 Union-Find, 4.1 Undirected Graphs, 4.3 Minimum Spanning Trees, 4.4 Shortest Paths) https://algs4.cs.princeton.edu/home/</li>
+<li>Python Software Foundation. <i>heapq &mdash; Heap queue algorithm</i>, Python 3.12 Documentation. https://docs.python.org/3.12/library/heapq.html</li>
+<li>Python Software Foundation. <i>collections &mdash; Container datatypes (deque)</i>, Python 3.12 Documentation. https://docs.python.org/3.12/library/collections.html#collections.deque</li>
+</ul>
 <p><b>ภาคผนวก (อยู่ในไฟล์ ZIP):</b> ซอร์สโค้ดทั้งหมดใน <code>src/</code>, ไฟล์ทดสอบใน <code>tests/</code>, บันทึกการแบ่งงาน <code>work_log.md</code></p>
 </body></html>""" % dict(nc=len(CASES), np=passed, rows=rows, sample=e(sample), special=e(special), fig1=fig1, fig2=fig2)
 
