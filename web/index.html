@@ -649,7 +649,8 @@ details.alg dd{margin:0;max-width:75ch}
 </div>
 <section class="theory" id="theory" aria-labelledby="theoryH">
   <h2 id="theoryH">ทฤษฎีและการเปรียบเทียบอัลกอริทึม (Algorithm Theory &amp; Comparison)</h2>
-  <p class="tnote">V = จำนวน Vertex, E = จำนวน Edge ค่าความซับซ้อนเป็นกรณีเลวร้ายสุดของโค้ดจริงในโปรเจกต์นี้ (<code>src/algorithms.py</code>) ซึ่งบางค่าต่างจากแบบในตำรา โดยอธิบายไว้ในแต่ละอัลกอริทึม &quot;พื้นที่เสริม&quot; นับเฉพาะหน่วยความจำที่อัลกอริทึมสร้างเพิ่ม ไม่รวมกราฟแบบ adjacency list ที่ใช้พื้นที่ O(V + E) และสร้างตอนอ่านไฟล์ (รวมเรียงเพื่อนบ้านของแต่ละ Vertex ใช้เวลา O(E log V)) ตัวอ่านไฟล์ข้าม self-loop และ Edge ซ้ำ จึงเป็นกราฟเรียบง่าย E ≤ V(V − 1)/2 และ log E = O(log V) ซึ่งเป็นเงื่อนไขที่ทำให้ค่าด้านล่างเขียนเป็น log V ได้</p>
+  <p class="tnote">V = จำนวน Vertex, E = จำนวน Edge ค่าความซับซ้อนเป็นกรณีเลวร้ายสุดของโค้ดจริงในโปรเจกต์นี้ (<code>src/algorithms.py</code>) ซึ่งบางค่าต่างจากแบบในตำรา โดยอธิบายไว้ในแต่ละอัลกอริทึม &quot;พื้นที่เสริม&quot; นับเฉพาะหน่วยความจำที่อัลกอริทึมสร้างเพิ่ม ไม่รวม adjacency list ของกราฟ ซึ่งสร้างตอนอ่านไฟล์ ใช้พื้นที่ O(V + E) และใช้เวลา O(E log V) เพราะต้องเรียงเพื่อนบ้านของแต่ละ Vertex</p>
+  <p class="tnote">ตัวอ่านไฟล์ข้าม self-loop และ Edge ซ้ำ จึงได้กราฟเรียบง่ายที่ E ≤ V(V − 1)/2 และ log E = O(log V) เงื่อนไขนี้ทำให้ค่าด้านล่างเขียนเป็น log V ได้</p>
   <div class="twrap" tabindex="0" role="region" aria-label="ตารางเปรียบเทียบอัลกอริทึม เลื่อนได้ในแนวนอน">
     <table class="ttable">
       <caption class="sr">เปรียบเทียบ DFS, BFS, Dijkstra, Prim และ Kruskal</caption>
@@ -666,7 +667,7 @@ details.alg dd{margin:0;max-width:75ch}
   </div>
 
   <h3>BFS กับ Dijkstra ต่างกันอย่างไร</h3>
-  <p>BFS หาเส้นทางที่ผ่าน <b>จำนวน Edge น้อยที่สุด</b> จึงเป็น Shortest Path ที่แท้จริงเมื่อกราฟไม่มีน้ำหนัก หรือทุก Edge น้ำหนักเท่ากัน แต่ BFS ไม่ดูน้ำหนัก Dijkstra หาเส้นทางที่ <b>น้ำหนักรวมน้อยที่สุด</b> (ต้องไม่มี Weight ติดลบ) จึงอาจเลือกเส้นทางที่ผ่าน Edge มากกว่าได้ถ้าน้ำหนักรวมน้อยกว่า</p>
+  <p>BFS หาเส้นทางที่มี <b>จำนวน Edge น้อยที่สุด</b> และไม่ดู<span class="nb">น้ำหนัก</span> จึงเป็น Shortest Path ที่แท้จริงเฉพาะเมื่อกราฟไม่มี<span class="nb">น้ำหนัก</span> หรือทุก Edge มี<span class="nb">น้ำหนัก</span>เท่ากัน ส่วน Dijkstra หาเส้นทางที่ <b><span class="nb">น้ำหนักรวม</span>น้อยที่สุด</b> (ต้องไม่มี Weight ติดลบ) จึงอาจเลือกเส้นทางที่ผ่าน Edge มากกว่า ถ้า<span class="nb">น้ำหนักรวม</span>น้อยกว่า</p>
   <p>ตัวอย่าง: 4 Vertex, Edge (0,1) น้ำหนัก 1, (1,2) น้ำหนัก 1, (2,3) น้ำหนัก 1, (0,3) น้ำหนัก 10 หาเส้นทางจาก Vertex 0 ไป 3</p>
   <div class="twrap" tabindex="0" role="region" aria-label="ตัวอย่างเปรียบเทียบ BFS กับ Dijkstra">
     <table class="ttable small">
@@ -1842,7 +1843,7 @@ $("gtImpBtn").addEventListener("click", () => {
   if (p.error) { $("gtImpErr").innerHTML = '<div class="gtimperr"><b>นำเข้าไม่ได้:</b> ' + esc(p.error) + "</div>"; return; }
   $("gtImpErr").innerHTML = ""; geSetDraft(p.n, p.rows, null, geSerialize(p.n, p.rows)); geLive("นำเข้าแล้ว " + p.rows.length + " Edge ตรวจสอบตารางก่อนกดโหลดกราฟนี้");
 });
-$("gtConfirmYes").addEventListener("click", () => { const k = GE.pendingKey; GE.pendingKey = null; $("gtConfirm").hidden = true; loadSample(k); $("sample").focus(); });
+$("gtConfirmYes").addEventListener("click", () => { const k = GE.pendingKey; GE.pendingKey = null; $("gtConfirm").hidden = true; $("sample").value = k; loadSample(k); $("sample").focus(); });
 $("gtConfirm").addEventListener("keydown", e => { if (e.key === "Escape") $("gtConfirmNo").click(); });
 $("gtConfirmNo").addEventListener("click", () => { GE.pendingKey = null; $("gtConfirm").hidden = true; $("sample").focus(); });
 window.addEventListener("resize", () => { if ($("gtbox") && !$("gtbox").hidden) geRenderPreview(); });
