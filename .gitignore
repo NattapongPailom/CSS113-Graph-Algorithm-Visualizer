@@ -13,3 +13,6 @@ __pycache__/
 .claude/skills/
 .claude/settings.local.json
 .claude/agents/impeccable-*.md
+
+# Vercel link (per machine)
+.vercel

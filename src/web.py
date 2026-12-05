@@ -29,6 +29,8 @@ MAX_M = 100
 MAX_BODY = 16384        # ไบต์
 REQUEST_TIMEOUT = 5     # วินาทีต่อการเชื่อมต่อ
 
+DEFAULT_CFG = {"trace_limit": TRACE_LIMIT, "max_n": MAX_N, "max_m": MAX_M, "max_body": MAX_BODY}
+
 ALGORITHMS = ("dfs", "bfs", "dijkstra", "prim", "kruskal")
 NEEDS_START = ("dfs", "bfs", "dijkstra", "prim")
 LIMIT_WORD = "เกินขีดจำกัด"
@@ -228,6 +230,10 @@ class Handler(BaseHTTPRequestHandler):
         self._error(code, "http_%d" % code, "คำขอไม่ถูกต้อง (HTTP %d)" % code,
                     message_en="Invalid request (HTTP %d)" % code)
 
+    def _cfg(self):
+        """ค่าจำกัดของเซิร์ฟเวอร์ (เมื่อรันภายใต้ Vercel ไม่มี server.cfg จึงใช้ค่าเริ่มต้น)"""
+        return getattr(self.server, "cfg", None) or DEFAULT_CFG
+
     # ---- ตรวจคำขอ ----
     def _check_origin(self):
         port = self.server.server_address[1]
@@ -258,7 +264,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/":
                 self._index()
             elif path == "/api/samples":
-                self._json(200, {"samples": list_samples(self.server.cfg["max_body"])})
+                self._json(200, {"samples": list_samples(self._cfg()["max_body"])})
             else:
                 self._run()
         except (TimeoutError, ConnectionError):
@@ -316,7 +322,7 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(400, "bad_request", "Content-Length ไม่ถูกต้อง", "Content-Length is invalid")
         if length < 0:
             raise ApiError(400, "bad_request", "Content-Length ไม่ถูกต้อง", "Content-Length is invalid")
-        cfg = self.server.cfg
+        cfg = self._cfg()
         if length > cfg["max_body"]:
             raise ApiError(413, "too_large", "ข้อมูลที่ส่งใหญ่เกิน %s ไบต์" % format(cfg["max_body"], ","),
                            "The request body exceeds %s bytes" % format(cfg["max_body"], ","))

@@ -1,0 +1,17 @@
+.agents
+.codex
+.claude
+.impeccable
+.venv
+report
+AGENTS.md
+CLAUDE.md
+PRODUCT.md
+README.md
+work_log.md
+requirements.txt
+.python-version
+pyproject.toml
+uv.lock
+**/__pycache__
+.DS_Store
